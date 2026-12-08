@@ -1,4 +1,4 @@
-   <p align="center"><img src="docs/images/logo.png" width="200" alt="Restaure"></p>
+<p align="center"><img src="docs/images/logo.png" width="200" alt="Restaure"></p>
 
 # Restaure — Plugin para QGIS
 
@@ -6,9 +6,9 @@
 ![Plataforma](https://img.shields.io/badge/plataforma-Processing-blue)
 [![Licença: GPL v3](https://img.shields.io/badge/licença-GPL--3.0-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
 
-Plugin QGIS para processamento de dados de georreferenciamento de imóveis rurais, conforme normas do Manual Técnico para Georreferenciamento de Imóveis Rurais - 2ª edição do INCRA, e regularização ambiental segundo Código Florestal (Lei 12.651/20212).
+Plugin QGIS para processamento de dados de georreferenciamento de imóveis rurais, conforme normas do Manual Técnico para Georreferenciamento de Imóveis Rurais - 2ª edição do INCRA, e regularização ambiental segundo Código Florestal (Lei 12.651/2012).
 
-O Plugin Restaure reúne algoritmos de geoprocessamento na **Caixa de Ferramentas de Processamento** do QGIS, no grupo **Restaure**, e foi pensado para crescer: novas ferramentas serão adicionadas ao longo do tempo.
+O Plugin Restaure reúne algoritmos de geoprocessamento na **Caixa de Ferramentas de Processamento** do QGIS, no provedor **Restaure**.
 
 ---
 
@@ -18,9 +18,11 @@ O Plugin Restaure reúne algoritmos de geoprocessamento na **Caixa de Ferramenta
 - [Instalação e uso](#instalação-e-uso)
 - [Requisitos gerais](#requisitos-gerais)
 - [Detalhes das ferramentas](#detalhes-das-ferramentas)
+  - [ODS PRO](#ods-pro)
   - [Gerador de APP](#gerador-de-app)
   - [Gerador de Nascentes](#gerador-de-nascentes)
-  - [ODS PRO](#ods-pro)
+  - [Geodatabase SIGEF - Importar dados do Geoportal](#geodatabase-sigef---importar-dados-do-geoportal)
+  - [Painel de medidas ao vivo](#painel-de-medidas-ao-vivo)
 - [Fluxo de trabalho sugerido](#fluxo-de-trabalho-sugerido)
 - [Aviso importante](#aviso-importante)
 - [Autores e contato](#autores-e-contato)
@@ -33,17 +35,11 @@ O Plugin Restaure reúne algoritmos de geoprocessamento na **Caixa de Ferramenta
 
 | Ferramenta | Finalidade | Localização na Caixa de Ferramentas |
 |---|---|---|
-<<<<<<< HEAD
 | [Gerador de Nascentes](#gerador-de-nascentes) | Identifica possíveis nascentes a partir de redes de drenagem e aponta suspeitas de desconexão e possíveis fozes. | Restaure → 2. Regularização Ambiental → Gerador de nascentes |
 | [Gerador de APP](#gerador-de-app) | Delimita Áreas de Preservação Permanente (APP) e analisa classes ambientais por lote. | Restaure → 2. Regularização Ambiental → Gerador de APP |
-| ODS PRO | Gera as planilhas ODS do SIGEF a partir das camadas parcela, vértice e limite do GeoDataBase, parcela a parcela ou em lote (requer LibreOffice). | Restaure → 1. Georreferenciamento → ODS PRO |
+| [ODS PRO](#ods-pro) | Gera as planilhas ODS do SIGEF a partir das camadas parcela, vértice e limite do GeoDataBase, parcela a parcela ou em lote (requer LibreOffice). | Restaure → 1. Georreferenciamento → ODS PRO |
 | [Geodatabase SIGEF - Importar dados do Geoportal](#geodatabase-sigef---importar-dados-do-geoportal) | Importa parcelas do SIGEF pelo Geoportal do INCRA (por código ou por área), gera os limites com confrontantes e importa planilhas ODS. | Restaure → 1. Georreferenciamento → Geodatabase SIGEF - Importar dados do Geoportal |
 | [Painel de medidas ao vivo](#painel-de-medidas-ao-vivo) | Caixinha sobre o mapa com área (ha) e perímetro (km) em tempo real, no SRC escolhido e no SGL (como o SIGEF), com a diferença. | Restaure → 3. Ferramentas úteis → Painel de medidas ao vivo |
-=======
-| [Gerador de Nascentes](#gerador-de-nascentes) | Identifica possíveis nascentes a partir de redes de drenagem e aponta suspeitas de desconexão e possíveis fozes. | Restaure → Regularização Ambiental → Gerador de nascentes |
-| [Gerador de APP](#gerador-de-app) | Delimita Áreas de Preservação Permanente (APP) e analisa classes ambientais por lote. | Restaure → Regularização Ambiental → Gerador de APP |
-| [ODS PRO](#ods-pro) | Gera as planilhas ODS do SIGEF a partir das camadas parcela, vértice e limite do GeoDataBase, parcela a parcela ou em lote (requer LibreOffice). | Restaure → Georreferenciamento → ODS PRO |
->>>>>>> bf3df9f9a992c6a17043f6e1b7467b4e36f3b24f
 
 > Novas ferramentas serão acrescentadas a esta tabela conforme forem publicadas.
 
@@ -56,7 +52,9 @@ O Plugin Restaure reúne algoritmos de geoprocessamento na **Caixa de Ferramenta
 3. Localize o provedor **Restaure**, abra o grupo desejado (**1. Georreferenciamento**, **2. Regularização Ambiental** ou **3. Ferramentas úteis**) e escolha a ferramenta
 4. Selecione as camadas de entrada, ajuste os parâmetros e execute o algoritmo.
 
-> Na primeira execução de algumas ferramentas (como o Gerador de APP) pode ser necessária conexão com a internet para obter recursos auxiliares que ainda não estejam disponíveis localmente.
+> O **Geodatabase SIGEF** e o **Painel de medidas ao vivo** também abrem pelo menu **Complementos → Restaure**.
+
+> Algumas ferramentas precisam de internet: o Gerador de APP, na primeira execução, para baixar a tabela de módulos fiscais do INCRA (se ela não for informada), e o Geodatabase SIGEF, para consultar o Geoportal do INCRA.
 
 ---
 
@@ -76,6 +74,8 @@ Os dados de entrada específicos de cada ferramenta estão descritos nas seçõe
 
 Ferramenta para processamento de dados de projetos de georreferenciamento, baseada no **Manual Técnico para Georreferenciamento de Imóveis Rurais (MTGIR)** atualizado do INCRA. Automatiza a criação da planilha ODS do SIGEF, integrando-se diretamente ao QGIS e utilizando macros para preencher a planilha com os dados extraídos das camadas de vértice, limite e parcela.
 
+> **Importante:** as camadas parcela, vértice e limite precisam ser as tabelas `parcela`, `vertice` e `limite` do arquivo **`GeoDataBase.gpkg`**, com os campos exigidos. Camadas de outra origem são recusadas.
+
 **Funcionalidades**
 
 - Seleção de lotes para gerar as ODS em grande volume.
@@ -91,16 +91,21 @@ Ferramenta para processamento de dados de projetos de georreferenciamento, basea
 | Camada parcela | Sim | Polígono do imóvel levantado (GeoDataBase). |
 | Camada vértice | Sim | Pontos de mudança de direção e interseções da linha limítrofe (GeoDataBase). |
 | Camada limite | Sim | Linhas que definem as confrontações (GeoDataBase). |
-| Código do técnico executante | Opcional | Mantém as casas decimais dos vértices de certificações vizinhas conforme constam no SIGEF. |
-| Pasta de saída das ODS | Opcional | Cada ODS é salva conforme a coluna `denominacao`, corrigida conforme as exigências do SIGEF. |
+| Casas decimais das coordenadas | Sim | Padrão 3 (mínimo 3). |
+| Casas decimais das precisões e altitude | Sim | Padrão 2 (mínimo 2). |
+| Código do técnico executante | Opcional | Ex.: `ALS`. Vértices cujo código contém esse texto têm a altitude preenchida com 2 casas decimais; vértices de **outros** códigos (certificações vizinhas) usam a cota Z da camada vértice com todas as casas, como constam no SIGEF. Vazio = desativado. |
+| Verificar preenchimento de cota Z | Opcional | Marcado por padrão. |
+| Selecionar próxima parcela | Opcional | Só no modo lote a lote. Marcado por padrão. |
+| Validar projeto completo | Opcional | Só no modo lote a lote. Se desmarcado, valida apenas a parcela selecionada. |
+| Pasta de saída das ODS | Sim | Cada ODS é salva conforme a coluna `denominacao`, corrigida conforme as exigências do SIGEF. |
 
 **Resultados**
 
-Planilhas ODS do SIGEF, uma por lote, nomeadas no padrão SIGEF.
+Uma planilha ODS por lote, com o nome tirado da coluna `denominacao`. Em lotes multiparte, cada parte vai para uma aba `perimetro_N` da mesma planilha.
 
 **Observações**
 
-Requer **LibreOffice**. Para os atributos de cada camada do GeoDataBase, o passo a passo e as demais opções, veja a página [ODS PRO](https://github.com/ONG-Restaure/restaure/wiki/ODS-PRO) na wiki.
+Requer **LibreOffice**. Para os atributos de cada camada do GeoDataBase, o passo a passo e as demais opções, veja a página [ODS PRO](https://github.com/Restaure-brasil/restaure/wiki/ODS-PRO) na wiki.
 
 ---
 
@@ -120,20 +125,39 @@ Algoritmo que auxilia na delimitação de **Áreas de Preservação Permanente (
 
 | Dado | Obrigatório | Observação |
 |---|---|---|
-| Camada de lotes rurais | Sim | Limites dos imóveis/lotes. Deve ter um campo de texto com o **nome do município**, escrito igual ao da tabela do INCRA. |
 | Hidrografia em linhas | Sim | Rios e córregos. |
-| Hidrografia em polígonos | Opcional | Rios, lagos e lagoas em polígono. Para diferenciá-los, informe o campo delimitador, cujos valores devem ser `rio` ou `lago`. |
-| Camada de nascentes | Opcional | Quando disponível (pode ser gerada pelo Gerador de Nascentes). |
-| Raster de classes ambientais | Sim | Raster temático usado na análise por classe. |
-| Tabela de módulos fiscais do INCRA | Opcional | Obtida pelo plugin ou fornecida pelo usuário. |
+| Campo com a largura do curso d'água (m) | Opcional | Campo numérico da hidrografia. Sem ele, todos os cursos são tratados como menores que 10 m (APP de 30 m). |
+| Rios / lagos / lagoas em polígono | Opcional | Informe o **campo delimitador**, cujos valores devem ser `rio` ou `lago`. |
+| Nascentes (pontos) | Opcional | Pode ser gerada pelo Gerador de Nascentes. |
+| Lotes / imóveis (polígonos) | Sim | Limites dos imóveis/lotes. |
+| Campo com o nome do município | Sim | Campo de texto dos lotes, escrito igual ao da tabela do INCRA. |
+| Tabela de módulos fiscais | Opcional | **PDF do INCRA ou CSV**. Se ficar vazia, o plugin usa a cópia salva ou baixa o PDF do INCRA. |
+| Raster de classes | Sim | Raster temático com os códigos abaixo. |
+| Eliminar ilhas menores que (ha) | Opcional | Absorve manchas pequenas do raster na classe vizinha; a formação florestal nunca é apagada. Padrão 0 (não filtra). |
+| Suavizar bordas da zona consolidada | Opcional | De 0 a 5 iterações. Padrão 0. |
+| Calcular áreas pelo vetor | Opcional | Vetoriza o raster e calcula as áreas pela geometria, em vez da contagem de pixels. Desmarcado por padrão. |
+
+**Códigos do raster de classes**
+
+| Código | Classe |
+|---|---|
+| 1 | Formação florestal |
+| 2 | Área consolidada |
+| 3 | Corpo hídrico |
+| 4 | Passivo |
+| 5 | Floresta em regeneração |
+
+> Os códigos e os raios de APP de nascente (50 m cheia e 15 m na escadinha) podem ser alterados nos **parâmetros avançados**.
 
 **Resultados**
 
-Camadas com informações ambientais por lote e por APP, incluindo áreas e indicadores derivados das classes temáticas. Uma camada adicional de **APP integral** pode ser gerada para visualização e comparação.
+- **APP por lote**: classes dentro da APP e checagem do Art. 61-B.
+- **Classes do lote inteiro**: área de cada classe por lote.
+- **APP cheia** (Art. 4º, sem escadinha): opcional, só para visualização e comparação.
 
 **Observações**
 
-Antes de utilizar os resultados em processos oficiais, confira os dados, os parâmetros e a legislação aplicável, inclusive as orientações do **Programa de Regularização Ambiental (PRA)** do estado.
+Confira também as orientações do **Programa de Regularização Ambiental (PRA)** do seu estado; veja o [Aviso importante](#aviso-importante).
 
 ---
 
@@ -153,14 +177,27 @@ Ferramenta que identifica automaticamente **possíveis nascentes** a partir de r
 
 | Dado | Obrigatório | Observação |
 |---|---|---|
-| Hidrografia em linhas | Sim | Rios e córregos. |
-| Lagos, lagoas e represas | Opcional | Camada poligonal. |
-| Área de abrangência | Opcional | Camada poligonal para limitar a área de análise. |
-| MDE ou MDS | Opcional | Raster de elevação, usado quando o modo de análise com elevação é selecionado. |
+| Hidrografia (linhas) | Sim | Rios e córregos. |
+| Lagos / represas (polígonos) | Opcional | Evita marcar como nascente as pontas que tocam lagos e represas. |
+| Área de abrangência (polígonos) | Opcional | Limita a área de análise. |
+| Margem da área de abrangência (m) | Sim | Padrão 20 m. Inclui pontas que caem em estradas e divisas, junto ao limite. |
+| Tolerância de conexão (m) | Sim | Padrão 1 m. Pontas mais próximas que isso são consideradas conectadas. |
+| Distância para suspeita de desconexão (m) | Sim | Padrão 20 m. Pontas a até essa distância de outra linha viram "suspeitas". |
+| Como tratar a foz | Sim | Ver os modos abaixo. |
+| MDE ou MDS | Opcional | Só para o modo MDE/MDS. |
+| SRC métrico para os cálculos | Sim | Padrão **EPSG:31980** (UTM 20S). **Troque para o fuso da sua área.** |
+
+**Modos de tratar a foz**
+
+- **Toda ponta solta é nascente.**
+- **Usar direção da linha:** o início de cada linha é a nascente (exige linhas digitalizadas no sentido da corrente).
+- **Usar MDE/MDS:** a ponta mais baixa de cada rede vira possível foz.
 
 **Resultados**
 
-Camadas de pontos com as nascentes identificadas, as extremidades que podem indicar falhas de conexão (suspeitas) e, quando aplicável, as possíveis fozes para revisão.
+- **Nascentes**
+- **Suspeitos de desconexão**
+- **Possíveis fozes** (para conferência)
 
 **Observações**
 
@@ -211,6 +248,15 @@ Nada é salvo automaticamente: quando o painel preenche o z, as camadas ficam em
 
 As ferramentas podem ser usadas de forma independente, mas se complementam:
 
+**Georreferenciamento**
+
+1. Use o **Geodatabase SIGEF** para trazer as parcelas certificadas vizinhas e os limites com confrontantes.
+2. Monte o levantamento nas tabelas `parcela`, `vertice` e `limite` do `GeoDataBase.gpkg`.
+3. Confira área e perímetro no SGL com o **Painel de medidas ao vivo**.
+4. Gere as planilhas com o **ODS PRO**.
+
+**Regularização ambiental**
+
 1. **Prepare e valide a hidrografia** (linhas, lagos, área de abrangência).
 2. Execute o **Gerador de Nascentes** e revise as camadas de nascentes, suspeitas e fozes.
 3. Use a camada de nascentes validada, junto com lotes, hidrografia e raster de classes, no **Gerador de APP**.
@@ -235,7 +281,7 @@ O Plugin Restaure é desenvolvido por:
 | **Dra. Ranieli dos Anjos** | [![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/ranieli-dos-anjos-de-souza-5a291b32/) |
 | **Dr. Valdir Moura** | [![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/valdir-moura-181a7b14) |
 | **Carolina Potratz** | [![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/carolina-potratz-giraldello) |
-| **Fernanda Gessner** | [![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?logo=linkedin&logoColor=white)]("") |
+| **Fernanda Gessner** | [![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/fernanda-guerra-086334449) |
 | **Leandro França** | [![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/geoleandrofranca/) |
 | **Maik Rodrigues** | [![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/maikrodriguess/) |
 | **Márcio Guerra** | [![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/m%C3%A1rcio-guerra-69b8833b3) |
@@ -262,7 +308,7 @@ Acompanhe a ONG Restaure nas redes sociais para ficar por dentro de novidades, l
 
 **Erros e sugestões** — Encontrou um problema ou tem uma ideia de melhoria? Abra uma *issue* no GitHub:
 
-[![GitHub Issues](https://img.shields.io/badge/GitHub-Erros%20e%20sugestões-181717?logo=github&logoColor=white)](https://github.com/ONG-Restaure/restaure/issues)
+[![GitHub Issues](https://img.shields.io/badge/GitHub-Erros%20e%20sugestões-181717?logo=github&logoColor=white)](https://github.com/Restaure-brasil/restaure/issues)
 
 ---
 
