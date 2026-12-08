@@ -18,7 +18,7 @@ O Plugin Restaure reúne algoritmos de geoprocessamento na **Caixa de Ferramenta
 - [Instalação e uso](#instalação-e-uso)
 - [Requisitos gerais](#requisitos-gerais)
 - [Detalhes das ferramentas](#detalhes-das-ferramentas)
-  - [ODS PRO](#ods-pro)
+  - [ODS PRO - Gerador de ODS do SIGEF](#ods-pro---gerador-de-ods-do-sigef)
   - [Gerador de APP](#gerador-de-app)
   - [Gerador de Nascentes](#gerador-de-nascentes)
   - [Geodatabase SIGEF - Importar dados do Geoportal](#geodatabase-sigef---importar-dados-do-geoportal)
@@ -37,7 +37,7 @@ O Plugin Restaure reúne algoritmos de geoprocessamento na **Caixa de Ferramenta
 |---|---|---|
 | [Gerador de Nascentes](#gerador-de-nascentes) | Identifica possíveis nascentes a partir de redes de drenagem e aponta suspeitas de desconexão e possíveis fozes. | Restaure → 2. Regularização Ambiental → Gerador de nascentes |
 | [Gerador de APP](#gerador-de-app) | Delimita Áreas de Preservação Permanente (APP) e analisa classes ambientais por lote. | Restaure → 2. Regularização Ambiental → Gerador de APP |
-| [ODS PRO](#ods-pro) | Gera as planilhas ODS do SIGEF a partir das camadas parcela, vértice e limite do GeoDataBase ou GeoRural, parcela a parcela ou em lote (requer LibreOffice). | Restaure → 1. Georreferenciamento → ODS PRO |
+| [ODS PRO - Gerador de ODS do SIGEF](#ods-pro---gerador-de-ods-do-sigef) | Gera as planilhas ODS do SIGEF a partir das camadas parcela, vértice e limite do GeoDataBase ou GeoRural, parcela a parcela ou em lote (requer LibreOffice). | Restaure → 1. Georreferenciamento → ODS PRO - Gerador de ODS do SIGEF |
 | [Geodatabase SIGEF - Importar dados do Geoportal](#geodatabase-sigef---importar-dados-do-geoportal) | Importa parcelas do SIGEF pelo Geoportal do INCRA (por código ou por área), gera os limites com confrontantes e importa planilhas ODS. | Restaure → 1. Georreferenciamento → Geodatabase SIGEF - Importar dados do Geoportal |
 | [Painel de medidas ao vivo](#painel-de-medidas-ao-vivo) | Caixinha sobre o mapa com área (ha) e perímetro (km) em tempo real, no SRC escolhido e no SGL (como o SIGEF), com a diferença. | Restaure → 3. Ferramentas úteis → Painel de medidas ao vivo |
 
@@ -70,7 +70,7 @@ Os dados de entrada específicos de cada ferramenta estão descritos nas seçõe
 
 ## Detalhes das ferramentas
 
-### ODS PRO
+### ODS PRO - Gerador de ODS do SIGEF
 
 Ferramenta para processamento de dados de projetos de georreferenciamento, baseada no **Manual Técnico para Georreferenciamento de Imóveis Rurais (MTGIR)** atualizado do INCRA. Automatiza a criação da planilha ODS do SIGEF, integrando-se diretamente ao QGIS e utilizando macros para preencher a planilha com os dados extraídos das camadas de vértice, limite e parcela.
 

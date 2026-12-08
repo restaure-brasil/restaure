@@ -11,7 +11,7 @@ ods_sigef
  *                                                                         *
  ***************************************************************************
 
-ODS PRO - gerador de ODS do SIGEF (ferramenta única).
+ODS PRO - Gerador de ODS do SIGEF (ferramenta única).
 
 Uso restrito aos bancos de dados GeoDataBase (GeoDataBase.gpkg) ou GeoRural
 (GeoRural.gpkg). Demais dados são informados como incompatíveis.
@@ -1714,7 +1714,7 @@ class OdsProGenerator(QgsProcessingAlgorithm):
         return 'gerar_ods_sigef'
 
     def displayName(self):
-        return 'ODS PRO'
+        return 'ODS PRO - Gerador de ODS do SIGEF'
 
     def group(self):
         return '1. Georreferenciamento'
