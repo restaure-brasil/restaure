@@ -3,7 +3,7 @@ name=Restaure
 qgisMinimumVersion=3.16
 qgisMaximumVersion=4.99
 description=Tools to streamline georeferencing and environmental compliance projects.
-version=1.2.0
+version=1.3.0
 about=QGIS tools that streamline rural property georeferencing and environmental compliance projects in Brazil, in accordance with INCRA technical standards and the Brazilian Forest Code (Law No. 12,651/2012). Includes ODS PRO, which generates SIGEF ODS spreadsheets automatically from parcel, vertex and boundary layers (requires LibreOffice), an importer of SIGEF parcels from the INCRA Geoportal, and a live panel with area and perimeter (chosen CRS and SGL).
 author=Dra. Ranieli dos Anjos de Souza, Dr. Valdir Moura, Maik Rodrigues, Márcio Guerra, and Mychelle Novais
 email=restaurear@gmail.com
@@ -17,7 +17,12 @@ deprecated=False
 repository=https://github.com/Restaure-brasil/restaure
 tracker=https://github.com/Restaure-brasil/restaure/issues
 homepage=https://github.com/Restaure-brasil/restaure/wiki
-changelog= 1.2.0 - New group Ferramentas úteis with the Painel de medidas ao vivo: shows area and perimeter in real time (chosen CRS and SGL)
+changelog= 1.3.0 - ODS PRO: now accepts layers from the GeoRural database (GeoRural.gpkg) as well as GeoDataBase.gpkg
+   ODS PRO: parcel, vertex and boundary layers must now come from the same database file (layers from different files are refused)
+   ODS PRO: new option Perímetro: LA6 boundaries may have a confrontant name different from the neighbouring parcel
+   ODS PRO renamed to "ODS PRO - Gerador de ODS do SIGEF" in the Processing Toolbox
+   README reviewed: fixed a merge conflict and errors, removed duplicated text, documented all parameters of ODS PRO, Gerador de APP and Gerador de Nascentes
+ 1.2.0 - New group Ferramentas úteis with the Painel de medidas ao vivo: shows area and perimeter in real time (chosen CRS and SGL)
    New tool Geodatabase SIGEF (Georreferenciamento): imports SIGEF parcels from the INCRA Geoportal and SIGEF ODS spreadsheets
    Toolbox groups are now numbered (1, 2, 3)
  1.1.0 - New tool ODS PRO (Georeferencing group): generates SIGEF ODS spreadsheets from parcel, vertex and boundary layers, for one or thousands of parcels (requires LibreOffice)
