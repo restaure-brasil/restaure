@@ -13,7 +13,8 @@ ods_sigef
 
 ODS PRO - gerador de ODS do SIGEF (ferramenta única).
 
-Uso restrito ao banco de dados GeoDataBase (GeoDataBase.gpkg).
+Uso restrito aos bancos de dados GeoDataBase (GeoDataBase.gpkg) ou GeoRural
+(GeoRural.gpkg). Demais dados são informados como incompatíveis.
 
 Dois modos de geração:
 
@@ -123,14 +124,23 @@ TIPOS_LIMITE = (
 
 
 # ============================================================
-# RESTRIÇÃO AO BANCO DE DADOS GeoDataBase
+# RESTRIÇÃO AOS BANCOS DE DADOS GeoDataBase E GeoRural
 # ============================================================
-# O ODS PRO só aceita camadas que venham do GeoPackage "GeoDataBase.gpkg"
-# (tabelas: vertice, limite e parcela), com os campos esperados.
+# O ODS PRO só aceita camadas que venham do GeoPackage "GeoDataBase.gpkg" ou
+# "GeoRural.gpkg" (tabelas: vertice, limite e parcela), com os campos esperados.
+# Qualquer outro dado é informado como INCOMPATÍVEL.
 
-GPKG_NOME = 'geodatabase.gpkg'
+# Nome do arquivo (minúsculo) -> nome exibido do banco.
+BANCOS_ACEITOS = {
+    'geodatabase.gpkg': 'GeoDataBase',
+    'georural.gpkg': 'GeoRural',
+}
+NOMES_BANCOS = ' ou '.join(BANCOS_ACEITOS.values())
+ARQUIVOS_BANCOS = ' ou '.join(
+    n.replace('geodatabase', 'GeoDataBase').replace('georural', 'GeoRural')
+    for n in BANCOS_ACEITOS)
 
-# Tabela do GeoDataBase -> campos que o ODS PRO lê.
+# Tabela do banco -> campos que o ODS PRO lê.
 CAMPOS_GEODATABASE = {
     'vertice': ('vertice', 'sigma_x', 'sigma_y', 'sigma_z',
                 'metodo_pos', 'tipo_verti', 'z'),
@@ -157,38 +167,55 @@ def origem_da_camada(layer):
 
 
 def erro_da_camada(layer, tabela):
-    """Texto do problema se a camada NÃO for a tabela `tabela` do GeoDataBase; senão None."""
+    """Texto do problema se a camada NÃO for a tabela `tabela` de um banco aceito; senão None."""
+    nome_camada = layer.name() if layer else '?'
     caminho, nome = origem_da_camada(layer)
 
     if caminho is None:
-        return ("A camada '{}' não vem do GeoDataBase. Use a tabela '{}' do "
-                "GeoPackage GeoDataBase.gpkg.".format(
-                    layer.name() if layer else '?', tabela))
+        return ("Dado incompatível: a camada '{}' não vem de um banco {}. "
+                "Use a tabela '{}' do GeoPackage {}.".format(
+                    nome_camada, NOMES_BANCOS, tabela, ARQUIVOS_BANCOS))
 
-    if os.path.basename(caminho).lower() != GPKG_NOME:
-        return ("A camada '{}' vem do arquivo '{}'. O ODS PRO só funciona com "
-                "o banco GeoDataBase.gpkg.".format(
-                    layer.name(), os.path.basename(caminho)))
+    banco = BANCOS_ACEITOS.get(os.path.basename(caminho).lower())
+    if banco is None:
+        return ("Dado incompatível: a camada '{}' vem do arquivo '{}'. O ODS PRO "
+                "só funciona com os bancos {} ({}).".format(
+                    nome_camada, os.path.basename(caminho),
+                    NOMES_BANCOS, ARQUIVOS_BANCOS))
 
     if (nome or '').lower() != tabela:
-        return ("A camada '{}' é a tabela '{}' do GeoDataBase, mas aqui é "
-                "preciso informar a tabela '{}'.".format(
-                    layer.name(), nome, tabela))
+        return ("Dado incompatível: a camada '{}' é a tabela '{}' do {}, mas aqui "
+                "é preciso informar a tabela '{}'.".format(
+                    nome_camada, nome, banco, tabela))
 
     campos = {f.name().lower() for f in layer.fields()}
     faltando = [c for c in CAMPOS_GEODATABASE[tabela] if c not in campos]
     if faltando:
-        return ("A tabela '{}' do GeoDataBase não tem os campos: {}.".format(
-            tabela, ', '.join(faltando)))
+        return ("Dado incompatível: a tabela '{}' do {} não tem os campos: {}.".format(
+            tabela, banco, ', '.join(faltando)))
 
     return None
 
 
+def erro_mistura_bancos(camadas):
+    """Texto do problema se as camadas vierem de arquivos de banco diferentes; senão None."""
+    caminhos = set()
+    for layer in camadas:
+        caminho, _ = origem_da_camada(layer)
+        if caminho:
+            caminhos.add(os.path.normcase(os.path.abspath(caminho)))
+    if len(caminhos) > 1:
+        return ("Dado incompatível: parcela, vértice e limite devem vir do "
+                "mesmo banco ({}), mas foram informados arquivos diferentes."
+                .format(NOMES_BANCOS))
+    return None
+
+
 def camada_padrao(tabela):
-    """Id da camada do projeto que é a tabela `tabela` do GeoDataBase (ou None)."""
+    """Id da camada do projeto que é a tabela `tabela` do GeoDataBase/GeoRural (ou None)."""
     for layer in QgsProject.instance().mapLayers().values():
         caminho, nome = origem_da_camada(layer)
-        if (caminho and os.path.basename(caminho).lower() == GPKG_NOME
+        if (caminho and os.path.basename(caminho).lower() in BANCOS_ACEITOS
                 and (nome or '').lower() == tabela):
             return layer.id()
     return None
@@ -1782,11 +1809,7 @@ class OdsProGenerator(QgsProcessingAlgorithm):
             QgsProcessingParameterString(
                 self.COD_TECNICO,
                 self.tr(
-                    'Código do técnico executante (exceção). Ex.: ALS (vale se o código do vértice contém este texto). '
-                    'Altitude dos vértices com este código preenchida com 2 '
-                    'casas decimais; vértices de OUTROS códigos usam a cota Z '
-                    'da camada vértice, com todas as casas decimais '
-                    '(vazio = desativado)'
+                    'Código do técnico executante '
                 ),
                 defaultValue='',
                 optional=True
@@ -1830,7 +1853,7 @@ class OdsProGenerator(QgsProcessingAlgorithm):
         )
 
     def checkParameterValues(self, parameters, context):
-        """Exige a pasta de saída e camadas vindas do GeoDataBase."""
+        """Exige a pasta de saída e camadas vindas do GeoDataBase ou do GeoRural."""
         if not self.parameterAsString(parameters, self.OUTPUT_FOLDER, context):
             return False, self.tr('Informe a "Pasta de saída dos ODS".')
 
@@ -1843,6 +1866,12 @@ class OdsProGenerator(QgsProcessingAlgorithm):
             erro = erro_da_camada(camada, tabela)
             if erro:
                 return False, self.tr(erro)
+
+        erro = erro_mistura_bancos([
+            self.parameterAsVectorLayer(parameters, p, context)
+            for p in (self.PARCELA, self.VERTICE, self.LIMITE)])
+        if erro:
+            return False, self.tr(erro)
 
         return super().checkParameterValues(parameters, context)
 
@@ -1951,13 +1980,17 @@ class OdsProGenerator(QgsProcessingAlgorithm):
             if camada is None:
                 raise QgsProcessingException(self.invalidSourceError(parameters, param))
 
-        # Uso restrito ao banco de dados GeoDataBase (também fora da interface).
+        # Uso restrito aos bancos GeoDataBase/GeoRural (também fora da interface).
         for camada, tabela in ((parcela_layer, 'parcela'),
                                (vertice_layer, 'vertice'),
                                (limite_layer, 'limite')):
             erro = erro_da_camada(camada, tabela)
             if erro:
                 raise QgsProcessingException(erro)
+
+        erro = erro_mistura_bancos([parcela_layer, vertice_layer, limite_layer])
+        if erro:
+            raise QgsProcessingException(erro)
 
         if vertice_layer.featureCount() == 0:
             raise QgsProcessingException('A camada Vértice não pode estar vazia!')

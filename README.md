@@ -37,7 +37,7 @@ O Plugin Restaure reúne algoritmos de geoprocessamento na **Caixa de Ferramenta
 |---|---|---|
 | [Gerador de Nascentes](#gerador-de-nascentes) | Identifica possíveis nascentes a partir de redes de drenagem e aponta suspeitas de desconexão e possíveis fozes. | Restaure → 2. Regularização Ambiental → Gerador de nascentes |
 | [Gerador de APP](#gerador-de-app) | Delimita Áreas de Preservação Permanente (APP) e analisa classes ambientais por lote. | Restaure → 2. Regularização Ambiental → Gerador de APP |
-| [ODS PRO](#ods-pro) | Gera as planilhas ODS do SIGEF a partir das camadas parcela, vértice e limite do GeoDataBase, parcela a parcela ou em lote (requer LibreOffice). | Restaure → 1. Georreferenciamento → ODS PRO |
+| [ODS PRO](#ods-pro) | Gera as planilhas ODS do SIGEF a partir das camadas parcela, vértice e limite do GeoDataBase ou GeoRural, parcela a parcela ou em lote (requer LibreOffice). | Restaure → 1. Georreferenciamento → ODS PRO |
 | [Geodatabase SIGEF - Importar dados do Geoportal](#geodatabase-sigef---importar-dados-do-geoportal) | Importa parcelas do SIGEF pelo Geoportal do INCRA (por código ou por área), gera os limites com confrontantes e importa planilhas ODS. | Restaure → 1. Georreferenciamento → Geodatabase SIGEF - Importar dados do Geoportal |
 | [Painel de medidas ao vivo](#painel-de-medidas-ao-vivo) | Caixinha sobre o mapa com área (ha) e perímetro (km) em tempo real, no SRC escolhido e no SGL (como o SIGEF), com a diferença. | Restaure → 3. Ferramentas úteis → Painel de medidas ao vivo |
 
@@ -74,7 +74,7 @@ Os dados de entrada específicos de cada ferramenta estão descritos nas seçõe
 
 Ferramenta para processamento de dados de projetos de georreferenciamento, baseada no **Manual Técnico para Georreferenciamento de Imóveis Rurais (MTGIR)** atualizado do INCRA. Automatiza a criação da planilha ODS do SIGEF, integrando-se diretamente ao QGIS e utilizando macros para preencher a planilha com os dados extraídos das camadas de vértice, limite e parcela.
 
-> **Importante:** as camadas parcela, vértice e limite precisam ser as tabelas `parcela`, `vertice` e `limite` do arquivo **`GeoDataBase.gpkg`**, com os campos exigidos. Camadas de outra origem são recusadas.
+> **Importante:** as camadas parcela, vértice e limite precisam ser as tabelas `parcela`, `vertice` e `limite` de um banco **`GeoDataBase.gpkg`** ou **`GeoRural.gpkg`**, com os campos exigidos, e as três precisam vir **do mesmo arquivo**. Camadas de outra origem são recusadas.
 
 **Funcionalidades**
 
@@ -88,9 +88,9 @@ Ferramenta para processamento de dados de projetos de georreferenciamento, basea
 | Dado | Obrigatório | Observação |
 |---|---|---|
 | Modo de geração | Sim | **Lote a lote** (apenas a parcela selecionada) ou **Em lote** (todas as parcelas, a partir da selecionada: após o primeiro lote, o sistema assume o controle e gera as demais ODS em sequência de numeração). |
-| Camada parcela | Sim | Polígono do imóvel levantado (GeoDataBase). |
-| Camada vértice | Sim | Pontos de mudança de direção e interseções da linha limítrofe (GeoDataBase). |
-| Camada limite | Sim | Linhas que definem as confrontações (GeoDataBase). |
+| Camada parcela | Sim | Polígono do imóvel levantado (GeoDataBase ou GeoRural). |
+| Camada vértice | Sim | Pontos de mudança de direção e interseções da linha limítrofe (GeoDataBase ou GeoRural). |
+| Camada limite | Sim | Linhas que definem as confrontações (GeoDataBase ou GeoRural). |
 | Casas decimais das coordenadas | Sim | Padrão 3 (mínimo 3). |
 | Casas decimais das precisões e altitude | Sim | Padrão 2 (mínimo 2). |
 | Código do técnico executante | Opcional | Ex.: `ALS`. Vértices cujo código contém esse texto têm a altitude preenchida com 2 casas decimais; vértices de **outros** códigos (certificações vizinhas) usam a cota Z da camada vértice com todas as casas, como constam no SIGEF. Vazio = desativado. |
@@ -105,7 +105,7 @@ Uma planilha ODS por lote, com o nome tirado da coluna `denominacao`. Em lotes m
 
 **Observações**
 
-Requer **LibreOffice**. Para os atributos de cada camada do GeoDataBase, o passo a passo e as demais opções, veja a página [ODS PRO](https://github.com/Restaure-brasil/restaure/wiki/ODS-PRO) na wiki.
+Requer **LibreOffice**. Para os atributos de cada camada do banco, o passo a passo e as demais opções, veja a página [ODS PRO](https://github.com/Restaure-brasil/restaure/wiki/ODS-PRO) na wiki.
 
 ---
 
@@ -251,7 +251,7 @@ As ferramentas podem ser usadas de forma independente, mas se complementam:
 **Georreferenciamento**
 
 1. Use o **Geodatabase SIGEF** para trazer as parcelas certificadas vizinhas e os limites com confrontantes.
-2. Monte o levantamento nas tabelas `parcela`, `vertice` e `limite` do `GeoDataBase.gpkg`.
+2. Monte o levantamento nas tabelas `parcela`, `vertice` e `limite` do `GeoDataBase.gpkg` ou do `GeoRural.gpkg`.
 3. Confira área e perímetro no SGL com o **Painel de medidas ao vivo**.
 4. Gere as planilhas com o **ODS PRO**.
 
