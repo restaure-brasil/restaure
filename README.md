@@ -95,6 +95,7 @@ Ferramenta para processamento de dados de projetos de georreferenciamento, basea
 | Casas decimais das precisões e altitude | Sim | Padrão 2 (mínimo 2). |
 | Código do técnico executante | Opcional | Ex.: `ALS`. Vértices cujo código contém esse texto têm a altitude preenchida com 2 casas decimais; vértices de **outros** códigos (certificações vizinhas) usam a cota Z da camada vértice com todas as casas, como constam no SIGEF. Vazio = desativado. |
 | Verificar preenchimento de cota Z | Opcional | Marcado por padrão. |
+| Perímetro | Opcional | Desliga a conferência do nome do confrontante nos limites **LA6** (útil em perímetros, onde o nome pode ser diferente do polígono vizinho). Desmarcado por padrão. |
 | Selecionar próxima parcela | Opcional | Só no modo lote a lote. Marcado por padrão. |
 | Validar projeto completo | Opcional | Só no modo lote a lote. Se desmarcado, valida apenas a parcela selecionada. |
 | Pasta de saída das ODS | Sim | Cada ODS é salva conforme a coluna `denominacao`, corrigida conforme as exigências do SIGEF. |

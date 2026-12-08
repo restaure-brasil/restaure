@@ -1375,7 +1375,8 @@ def _pendencia_la6(local, feat_l, numero, pnt, pnt_seg, candidatos):
     return None
 
 
-def verificar_conexao_parcela(parcela, vertices, limites, vizinhas=None):
+def verificar_conexao_parcela(parcela, vertices, limites, vizinhas=None,
+                              perimetro=False):
     """Erro (a ODS NÃO é gerada) se a parcela estiver desconectada.
 
     Para o anel externo de CADA parte da parcela, exige:
@@ -1391,7 +1392,8 @@ def verificar_conexao_parcela(parcela, vertices, limites, vizinhas=None):
       6) limite de tipo "LA6": o confrontante deve corresponder ao polígono
          vizinho que divide aquele lado (denominação da parcela vizinha, com
          "- Parte N" quando ela é multiparte; vale também para outra parte da
-         própria parcela).
+         própria parcela). Com a opção "Perímetro" (perimetro=True) esta
+         conferência NÃO é feita: o LA6 pode ter nome diferente do confrontante.
     Lista TODAS as pendências, para o usuário corrigir de uma vez.
     """
     partes = partes_ordenadas_por_area(parcela.geometry())
@@ -1455,7 +1457,8 @@ def verificar_conexao_parcela(parcela, vertices, limites, vizinhas=None):
                         '{}: falta o LIMITE em SENTIDO HORÁRIO no lado até '
                         '({}, {})'.format(local, pnt_seg.y(), pnt_seg.x())
                     )
-            elif (attr_texto(feat_l, 'tipo').upper() == 'LA6'
+            elif (not perimetro
+                    and attr_texto(feat_l, 'tipo').upper() == 'LA6'
                     and (feat_l.id(), numero) not in la6_ja_avisados):
                 pendencia = _pendencia_la6(
                     local, feat_l, numero, pnt, pnt_seg, candidatos
@@ -1608,13 +1611,14 @@ def gerar_ods_parcela(parcela, vertices, limites, caminho_saida,
 
 def gerar_ods_em_planilha_limpa(parcela, vertices, limites, pasta_saida,
                                 caminho_final, dec_coord, dec_prec, feedback,
-                                cod_tecnico='', vizinhas=None):
+                                cod_tecnico='', vizinhas=None,
+                                perimetro=False):
     """Gera o ODS em pasta temporária exclusiva e só depois grava o arquivo final."""
     # Bloqueia ANTES de qualquer escrita/remoção: polígono sem vértice/limite
     # ou com limite e parcela desconectados no vértice não gera ODS.
     # Também bloqueia: falta de limite em sentido horário e confrontante de
     # limite LA6 que não corresponde ao polígono vizinho.
-    verificar_conexao_parcela(parcela, vertices, limites, vizinhas)
+    verificar_conexao_parcela(parcela, vertices, limites, vizinhas, perimetro)
 
     if os.path.exists(caminho_final):
         try:
@@ -1692,6 +1696,7 @@ class OdsProGenerator(QgsProcessingAlgorithm):
     COD_TECNICO = 'COD_TECNICO'
     SEL_PROXIMO = 'SEL_PROXIMO'
     VAL_COMPLETA = 'VAL_COMPLETA'
+    PERIMETRO = 'PERIMETRO'
     OUTPUT_FOLDER = 'OUTPUT_FOLDER'
 
     MODO_LOTE_A_LOTE = 0
@@ -1821,6 +1826,15 @@ class OdsProGenerator(QgsProcessingAlgorithm):
                 self.VER_Z,
                 self.tr('Verificar preenchimento de cota Z'),
                 defaultValue=True
+            )
+        )
+
+        self.addParameter(
+            QgsProcessingParameterBoolean(
+                self.PERIMETRO,
+                self.tr('Perímetro (limite LA6 pode ter nome diferente do '
+                        'confrontante, sem restrição)'),
+                defaultValue=False
             )
         )
 
@@ -2000,6 +2014,7 @@ class OdsProGenerator(QgsProcessingAlgorithm):
         dec_coord = self.parameterAsInt(parameters, self.DEC_COORD, context)
         dec_prec = self.parameterAsInt(parameters, self.DEC_PREC, context)
         ver_z = self.parameterAsBool(parameters, self.VER_Z, context)
+        perimetro = self.parameterAsBool(parameters, self.PERIMETRO, context)
         cod_tecnico = (
             self.parameterAsString(parameters, self.COD_TECNICO, context) or ''
         ).strip().upper()
@@ -2012,7 +2027,7 @@ class OdsProGenerator(QgsProcessingAlgorithm):
             return self.processar_em_lote(
                 parcela_layer, vertice_layer, limite_layer,
                 dec_coord, dec_prec, ver_z, pasta_saida, feedback,
-                cod_tecnico
+                cod_tecnico, perimetro
             )
 
         sel_proximo = self.parameterAsBool(parameters, self.SEL_PROXIMO, context)
@@ -2021,7 +2036,7 @@ class OdsProGenerator(QgsProcessingAlgorithm):
         return self.processar_lote_a_lote(
             parcela_layer, vertice_layer, limite_layer,
             dec_coord, dec_prec, ver_z, sel_proximo, val_completa,
-            pasta_saida, feedback, cod_tecnico
+            pasta_saida, feedback, cod_tecnico, perimetro
         )
 
     # ---------------- modo: lote a lote ----------------
@@ -2029,7 +2044,7 @@ class OdsProGenerator(QgsProcessingAlgorithm):
     def processar_lote_a_lote(self, parcela_layer, vertice_layer, limite_layer,
                               dec_coord, dec_prec, ver_z, sel_proximo,
                               val_completa, pasta_saida, feedback,
-                              cod_tecnico=''):
+                              cod_tecnico='', perimetro=False):
         """Gera UMA planilha, da parcela selecionada."""
         selecionadas = parcela_layer.selectedFeatures()
 
@@ -2123,7 +2138,7 @@ class OdsProGenerator(QgsProcessingAlgorithm):
             gerar_ods_em_planilha_limpa(
                 feature, vertices, limites, pasta_saida, output_path,
                 dec_coord, dec_prec, feedback, cod_tecnico,
-                parcelas_vizinhas(parcela_layer, feature)
+                parcelas_vizinhas(parcela_layer, feature), perimetro
             )
         except QgsProcessingException:
             # Mantém a parcela selecionada: após corrigir, basta executar de novo.
@@ -2241,7 +2256,7 @@ class OdsProGenerator(QgsProcessingAlgorithm):
 
     def processar_em_lote(self, parcela_layer, vertice_layer, limite_layer,
                           dec_coord, dec_prec, ver_z, pasta_saida, feedback,
-                          cod_tecnico=''):
+                          cod_tecnico='', perimetro=False):
         """Gera uma planilha para cada parcela, a partir da parcela selecionada."""
         pasta_saida = os.path.abspath(os.path.expanduser(pasta_saida))
         os.makedirs(pasta_saida, exist_ok=True)
@@ -2358,7 +2373,7 @@ class OdsProGenerator(QgsProcessingAlgorithm):
                 gerar_ods_em_planilha_limpa(
                     parcela, vertices, limites, pasta_saida, caminho_saida,
                     dec_coord, dec_prec, feedback, cod_tecnico,
-                    parcelas_vizinhas(parcela_layer, parcela)
+                    parcelas_vizinhas(parcela_layer, parcela), perimetro
                 )
 
                 gerados.append(caminho_saida)
