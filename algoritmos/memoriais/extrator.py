@@ -24,9 +24,9 @@ CANDIDATOS_IMOVEL = {
     "uf": ["uf", "sigla_uf", "estado"],
     "comarca": ["comarca"],
     "natureza": ["natureza", "natureza_area", "natureza_a", "nat_area"],
-    "rt": ["rt", "resp_tecnico", "responsavel", "nome_rt"],
+    "rt": ["rt", "resp_tec", "resp_tecnico", "responsavel", "nome_rt"],
     "formacao": ["formacao", "formação"],
-    "conselho": ["conselho", "crea", "cft", "registro_prof"],
+    "conselho": ["conselho", "reg_prof", "crea", "cft", "registro_prof"],
     "credenciamento": ["credenciamento", "cod_credenciado", "credenciado", "cod_cred", "codigo_cre"],
     "art": ["art", "trt", "art_trt"],
     "data": ["data", "data_med", "data_levantamento", "data_lev"],
@@ -196,10 +196,15 @@ class _Cache:
                     continue
                 g2 = QgsGeometry(gm)
                 g2.transform(t)
+                dono = _txt(f[cfg["campo_dono_lim"]]).strip().lower() if cfg.get("campo_dono_lim") else ""
                 self.l_dados[f.id()] = (g2, _txt(f[cfg["campo_conf"]]) if cfg["campo_conf"] else "",
-                                        _txt(f[cfg["campo_tipo_lim"]]) if cfg.get("campo_tipo_lim") else "")
+                                        _txt(f[cfg["campo_tipo_lim"]]) if cfg.get("campo_tipo_lim") else "",
+                                        dono)
                 # (código bruto, ex. LA3: a planta usa a tabela de códigos do SIGEF)
                 self.l_idx.addFeature(f.id(), g2.boundingBox())
+        # lotes que têm linhas próprias na camada de limites (se o deste lote não estiver aqui,
+        # a coluna não serve para ligar linhas a lotes e é ignorada)
+        self.donos = {d[3] for d in self.l_dados.values() if d[3]}
 
         # parcelas (para vizinhos)
         self.p_idx, self.p_dados = QgsSpatialIndex(), {}
@@ -232,19 +237,47 @@ class _Cache:
                 return False
         return True
 
-    def confrontante(self, a, b, tol, ignorar=()):
+    @staticmethod
+    def _mesmo_sentido(gm, a, b):
+        """A linha segue o mesmo sentido do trecho a→b? (as linhas de limite de uma parcela seguem
+        a ordem dos vértices dela; a linha do vizinho, sobreposta, vai no sentido contrário)"""
+        try:
+            la = gm.lineLocatePoint(QgsGeometry.fromPointXY(a))
+            lb = gm.lineLocatePoint(QgsGeometry.fromPointXY(b))
+            if la < 0 or lb < 0:
+                return None
+            return lb > la
+        except Exception:
+            return None
+
+    def confrontante(self, a, b, tol, ignorar=(), dono=""):
+        """(confrontante, tipo) do trecho a→b. Com várias linhas sobrepostas no trecho, escolhe:
+        1) a linha cujo campo Lote é este lote; 2) descarta linhas de outros lotes e as que têm
+        este lote como confrontante; 3) prefere a que segue o sentido do polígono."""
         r = QgsRectangle(min(a.x(), b.x()) - tol, min(a.y(), b.y()) - tol,
                          max(a.x(), b.x()) + tol, max(a.y(), b.y()) + tol)
-        achado = ("", "")
+        cands = []
         for i in self.l_idx.intersects(r):
-            gm, conf, tipo = self.l_dados[i]
-            if conf and conf.strip().lower() in ignorar:
-                continue  # linha do lote vizinho que tem este lote como confrontante
+            gm, conf, tipo, dono_l = self.l_dados[i]
             if self._casa(gm, a, b, tol):
-                if conf:
-                    return conf, tipo
-                achado = ("", tipo or achado[1])
-        return achado
+                cands.append((gm, conf, tipo, dono_l))
+        if not cands:
+            return "", ""
+        if dono:
+            meus = [c for c in cands if c[3] and c[3] == dono]
+            if meus:
+                c = next((c for c in meus if c[1]), meus[0])
+                return c[1], c[2]
+            # linhas com dono conhecido e diferente pertencem a outro lote
+            cands = [c for c in cands if not c[3]]
+            if not cands:
+                return "", ""
+        validos = [c for c in cands if not (c[1] and c[1].strip().lower() in ignorar)]
+        if validos:
+            validos.sort(key=lambda c: (0 if self._mesmo_sentido(c[0], a, b) else 1, 0 if c[1] else 1))
+            c = validos[0]
+            return c[1], c[2]
+        return "", cands[0][2]
 
     def vizinho_no_segmento(self, a, b, tol, fid_atual):
         r = QgsRectangle(min(a.x(), b.x()) - tol, min(a.y(), b.y()) - tol,
@@ -327,6 +360,11 @@ def extrair(cfg, avisos):
         # nomes que identificam este lote (qualquer coluna): uma linha de limite com um deles como
         # confrontante é a linha do vizinho, não deste lote
         proprios = {x.strip().lower() for x in (rot, nome_lote(rot)) if x}
+        # valor que liga as linhas de limite a este lote (ex.: coluna Lote do GeoRural)
+        dono_lote = ""
+        if cfg.get("campo_dono_lim"):
+            idx_d = f.fields().indexOf(cfg["campo_dono_parc"]) if cfg.get("campo_dono_parc") else -1
+            dono_lote = (_txt(f[idx_d]) if idx_d >= 0 else rot).strip().lower()
         for valor in f.attributes():
             t_ = _txt(valor)
             if t_ and not t_.replace(".", "").replace(",", "").isdigit():
@@ -361,7 +399,8 @@ def extrair(cfg, avisos):
             for i in range(n):
                 j = (i + 1) % n
                 a, b = anel[i], anel[j]
-                nome, tipo = ca.confrontante(a, b, tol, proprios)
+                nome, tipo = ca.confrontante(a, b, tol, proprios,
+                                             dono_lote if dono_lote in ca.donos else "")
                 tipos[tuple(sorted((i, j)))] = tipo
                 if not nome:
                     nome = ca.vizinho_no_segmento(a, b, tol, f.id())

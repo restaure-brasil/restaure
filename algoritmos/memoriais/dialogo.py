@@ -316,6 +316,17 @@ class Dialogo(QDialog):
 
     # ------------------------------------------------------------------ util
     @staticmethod
+    def _campo_dono(lyr):
+        """Coluna que diz a qual lote a feição pertence (ex.: 'Lote' do GeoRural)."""
+        if lyr is None:
+            return None
+        baixo = {f.name().lower(): f.name() for f in lyr.fields()}
+        for c in ("lote", "parcela", "id_parcela", "cod_parcela", "lote_id", "id_lote"):
+            if c in baixo:
+                return baixo[c]
+        return None
+
+    @staticmethod
     def _melhor_campo(lyr, chave):
         if lyr is None:
             return ""
@@ -458,6 +469,8 @@ class Dialogo(QDialog):
                "lyr_lim": ll, "campo_conf": self.f_conf.currentField() if ll else None,
                "campo_tipo_vert": self._melhor_campo(lv, "tvert") or None,
                "campo_tipo_lim": (self._melhor_campo(ll, "tlim") or None) if ll else None,
+               "campo_dono_lim": self._campo_dono(ll) if ll else None,
+               "campo_dono_parc": self._campo_dono(lp),
                "selecionados": self.rb_sel.isChecked(), "tol": self.sp_tol.value(),
                "manual": manual}
         modo = self.cb_modo.currentData()
