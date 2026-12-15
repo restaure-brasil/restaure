@@ -4,12 +4,12 @@ qgisMinimumVersion=3.16
 qgisMaximumVersion=4.99
 description=Tools to streamline georeferencing and environmental compliance projects.
 version=1.3.0
-about=QGIS tools that streamline rural property georeferencing and environmental compliance projects in Brazil, in accordance with INCRA technical standards and the Brazilian Forest Code (Law No. 12,651/2012). Includes ODS PRO, which generates SIGEF ODS spreadsheets automatically from parcel, vertex and boundary layers (requires LibreOffice), an importer of SIGEF parcels from the INCRA Geoportal, and a live panel with area and perimeter (chosen CRS and SGL).
+about=QGIS tools that streamline rural property georeferencing and environmental compliance projects in Brazil, in accordance with INCRA technical standards and the Brazilian Forest Code (Law No. 12,651/2012). Includes ODS PRO, which generates SIGEF ODS spreadsheets automatically from parcel, vertex and boundary layers (requires LibreOffice), Memorial e Planta and Memorial SIGEF, which produce the descriptive memorial and the SIGEF-style plan in Word and PDF, an importer of SIGEF parcels from the INCRA Geoportal, and a live panel with area and perimeter (chosen CRS and SGL).
 author=Dra. Ranieli dos Anjos de Souza, Dr. Valdir Moura, Maik Rodrigues, Márcio Guerra, and Mychelle Novais
 email=restaurear@gmail.com
 category=Analysis
 icon=docs/images/icon.png
-tags=area,perimeter,sgl,georeferencing,environmental compliance,incra,forest code,app,permanent preservation area,springs,hydrography,drainage,sigef,ods,spreadsheet,geoportal,parcel
+tags=area,perimeter,sgl,georeferencing,environmental compliance,incra,forest code,app,permanent preservation area,springs,hydrography,drainage,sigef,ods,spreadsheet,geoportal,parcel,memorial,memorial descritivo,planta,word,pdf
 hasProcessingProvider=yes
 experimental=False
 deprecated=False
@@ -17,7 +17,9 @@ deprecated=False
 repository=https://github.com/Restaure-brasil/restaure
 tracker=https://github.com/Restaure-brasil/restaure/issues
 homepage=https://github.com/Restaure-brasil/restaure/wiki
-changelog= 1.3.0 - ODS PRO: now accepts layers from the GeoRural database (GeoRural.gpkg) as well as GeoDataBase.gpkg
+changelog= 1.3.0 - New tools in Georreferenciamento: Memorial e Planta (memorial, coordinate table and SIGEF-style plan in Word and PDF, A4 to A0, multipart parcels, any database) and Memorial SIGEF (SIGEF memorial PDF to running-text memorial in Word, one PDF, many or a ZIP; watermarks and stamps are ignored)
+   Memorial e Planta and Memorial SIGEF also open from the Plugins → Restaure menu
+   ODS PRO: now accepts layers from the GeoRural database (GeoRural.gpkg) as well as GeoDataBase.gpkg
    ODS PRO: parcel, vertex and boundary layers must now come from the same database file (layers from different files are refused)
    ODS PRO: new option Perímetro: LA6 boundaries may have a confrontant name different from the neighbouring parcel
    ODS PRO renamed to "ODS PRO - Gerador de ODS do SIGEF" in the Processing Toolbox
