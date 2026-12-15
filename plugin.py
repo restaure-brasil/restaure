@@ -8,6 +8,7 @@ class RestaurePlugin:
         self.iface = iface
         self.provider = None
         self.geoportal = None
+        self.memoriais = None
         self.painel = None
 
     def initProcessing(self):
@@ -19,11 +20,17 @@ class RestaurePlugin:
         from .algoritmos.geoportal_sigef import MenuGeoportal
         self.geoportal = MenuGeoportal(self.iface)      # submenu Georreferenciamento primeiro
         self.geoportal.initGui()
+        from .algoritmos.memoriais import MenuMemoriais
+        self.memoriais = MenuMemoriais(self.iface, self.geoportal.menu)
+        self.memoriais.initGui()
         from .algoritmos.medidas_ao_vivo import PainelMedidas
         self.painel = PainelMedidas(self.iface)
         self.painel.initGui()
 
     def unload(self):
+        if self.memoriais:
+            self.memoriais.unload()
+            self.memoriais = None
         if self.geoportal:
             self.geoportal.unload()
             self.geoportal = None
