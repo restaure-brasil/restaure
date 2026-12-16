@@ -19,6 +19,8 @@ O Plugin Restaure reúne algoritmos de geoprocessamento na **Caixa de Ferramenta
 - [Requisitos gerais](#requisitos-gerais)
 - [Detalhes das ferramentas](#detalhes-das-ferramentas)
   - [ODS PRO - Gerador de ODS do SIGEF](#ods-pro---gerador-de-ods-do-sigef)
+  - [Memorial e Planta](#memorial-e-planta)
+  - [Memorial SIGEF - PDF para texto corrido](#memorial-sigef---pdf-para-texto-corrido)
   - [Gerador de APP](#gerador-de-app)
   - [Gerador de Nascentes](#gerador-de-nascentes)
   - [Geodatabase SIGEF - Importar dados do Geoportal](#geodatabase-sigef---importar-dados-do-geoportal)
@@ -38,6 +40,8 @@ O Plugin Restaure reúne algoritmos de geoprocessamento na **Caixa de Ferramenta
 | [Gerador de Nascentes](#gerador-de-nascentes) | Identifica possíveis nascentes a partir de redes de drenagem e aponta suspeitas de desconexão e possíveis fozes. | Restaure → 2. Regularização Ambiental → Gerador de nascentes |
 | [Gerador de APP](#gerador-de-app) | Delimita Áreas de Preservação Permanente (APP) e analisa classes ambientais por lote. | Restaure → 2. Regularização Ambiental → Gerador de APP |
 | [ODS PRO - Gerador de ODS do SIGEF](#ods-pro---gerador-de-ods-do-sigef) | Gera as planilhas ODS do SIGEF a partir das camadas parcela, vértice e limite do GeoDataBase ou GeoRural, parcela a parcela ou em lote (requer LibreOffice). | Restaure → 1. Georreferenciamento → ODS PRO - Gerador de ODS do SIGEF |
+| [Memorial e Planta](#memorial-e-planta) | Gera o memorial descritivo em texto corrido, a tabela de coordenadas e a planta no layout do SIGEF (Word e PDF, A4 a A0) a partir das camadas de parcela, vértices e limites de qualquer banco. | Restaure → 1. Georreferenciamento → Memorial e Planta (Word e PDF) |
+| [Memorial SIGEF - PDF para texto corrido](#memorial-sigef---pdf-para-texto-corrido) | Lê o PDF do memorial gerado pelo SIGEF (um, vários ou ZIP) e escreve o memorial em texto corrido no Word. | Restaure → 1. Georreferenciamento → Memorial SIGEF - PDF para texto corrido |
 | [Geodatabase SIGEF - Importar dados do Geoportal](#geodatabase-sigef---importar-dados-do-geoportal) | Importa parcelas do SIGEF pelo Geoportal do INCRA (por código ou por área), gera os limites com confrontantes e importa planilhas ODS. | Restaure → 1. Georreferenciamento → Geodatabase SIGEF - Importar dados do Geoportal |
 | [Painel de medidas ao vivo](#painel-de-medidas-ao-vivo) | Caixinha sobre o mapa com área (ha) e perímetro (km) em tempo real, no SRC escolhido e no SGL (como o SIGEF), com a diferença. | Restaure → 3. Ferramentas úteis → Painel de medidas ao vivo |
 
@@ -52,7 +56,7 @@ O Plugin Restaure reúne algoritmos de geoprocessamento na **Caixa de Ferramenta
 3. Localize o provedor **Restaure**, abra o grupo desejado (**1. Georreferenciamento**, **2. Regularização Ambiental** ou **3. Ferramentas úteis**) e escolha a ferramenta
 4. Selecione as camadas de entrada, ajuste os parâmetros e execute o algoritmo.
 
-> O **Geodatabase SIGEF** e o **Painel de medidas ao vivo** também abrem pelo menu **Complementos → Restaure**.
+> O **Geodatabase SIGEF**, o **Memorial e Planta**, o **Memorial SIGEF** e o **Painel de medidas ao vivo** também abrem pelo menu **Complementos → Restaure**.
 
 > Algumas ferramentas precisam de internet: o Gerador de APP, na primeira execução, para baixar a tabela de módulos fiscais do INCRA (se ela não for informada), e o Geodatabase SIGEF, para consultar o Geoportal do INCRA.
 
@@ -107,6 +111,77 @@ Uma planilha ODS por lote, com o nome tirado da coluna `denominacao`. Em lotes m
 **Observações**
 
 Requer **LibreOffice**. Para os atributos de cada camada do banco, o passo a passo e as demais opções, veja a página [ODS PRO](https://github.com/Restaure-brasil/restaure/wiki/ODS-PRO) na wiki.
+
+---
+
+### Memorial e Planta
+
+Gera, para cada lote (os selecionados ou todos da camada), um **Word** com o memorial descritivo em texto corrido no modelo do SIGEF, a tabela de coordenadas, altitudes, azimutes, distâncias e confrontações e a **planta** no layout da planta do SIGEF. A planta também sai em **PDF**, no tamanho real da folha. Abre pela Caixa de Ferramentas (**1. Georreferenciamento**) ou por **Complementos → Restaure → Georreferenciamento**.
+
+**Funcionalidades**
+
+- Funciona com qualquer banco (GeoRural, GeoPackage próprio, shapefile). As camadas e colunas são reconhecidas pelo nome e podem ser trocadas na janela.
+- Lê os dados do imóvel da camada, incluindo as listas de valores do QGIS (ex.: natureza = 1 vira "Assentamento"). Os campos que já vêm da camada ficam cinza na janela; só o que faltar precisa ser digitado, e o que ficar vazio sai em branco no documento.
+- Descreve separadamente cada parte de imóveis com várias partes, com sua área e seu perímetro.
+- Cálculo no padrão SIGEF (geodésico, área e distâncias no SGL) ou em UTM.
+- Planta com formato automático de **A4 a A0**, conforme o número de vértices, com os códigos sem sobreposição e prioridade para os marcos. Logo opcional.
+
+**Dados de entrada**
+
+| Camada | Geometria | Obrigatório | Opcional |
+|---|---|---|---|
+| Parcela | Polígono ou multipolígono | Identificação do lote (ex.: `denominacao`, `lote`) | Dados do imóvel (proprietário, município, natureza, matrícula, SNCR etc.) |
+| Vértices | Ponto | Código do vértice | Altitude (coluna `z` ou Z da geometria) |
+| Limites | Linha | Confrontante | Tipo de limite (LA1–LA7, LN1–LN6 ou texto) e coluna `Lote` |
+
+A camada de limites é opcional. Os dados do responsável técnico, o logo e a pasta de saída são informados na janela e ficam guardados para as próximas vezes.
+
+**Como o memorial é montado**
+
+- **Vértices:** os vértices do polígono são casados com os pontos da camada de vértices pelo código, dentro de uma tolerância.
+- **Altitude:** vale a coluna de altitude; se ela estiver vazia, usa o Z da geometria.
+- **Confrontantes:** vêm da camada de limites. Quando dois lotes têm linhas sobrepostas (ex.: a cerca de um e o carreador do vizinho), a ferramenta escolhe a linha do próprio lote pela coluna `Lote` ou pelo sentido da linha. Sem a camada de limites, o confrontante vem do lote vizinho.
+- **Trecho sem confrontante:** fica em branco no memorial, e o log avisa.
+
+**Resultados**
+
+- **Word (.docx):** memorial, tabela e planta, um arquivo por lote.
+- **PDF da planta**, no tamanho da folha escolhida.
+
+**Observações**
+
+Se o plugin avulso **Memoriais Restaure** (pasta `memorial_planta`) estiver instalado, desinstale-o; senão as ferramentas aparecem duas vezes no menu.
+
+---
+
+### Memorial SIGEF - PDF para texto corrido
+
+Lê o PDF do memorial descritivo gerado pelo SIGEF e escreve o mesmo memorial em **texto corrido**, num Word A4. Abre pela Caixa de Ferramentas (**1. Georreferenciamento**) ou por **Complementos → Restaure → Georreferenciamento**.
+
+**Funcionalidades**
+
+- Aceita um PDF, vários PDFs ou um ZIP com vários memoriais, misturados na mesma lista.
+- Usa os valores do PDF (coordenadas, altitudes, azimutes e distâncias) **sem recálculo**, para bater com o documento do SIGEF.
+- Lê cada célula da tabela pela posição na página: a marca d'água, o rodapé e o número da página são descartados, e as linhas sob a marca d'água saem normais.
+- Confere se cada segmento termina no vértice da linha seguinte. Se uma linha for lida errada ou pulada, o log avisa (ex.: `linha 15: o segmento vai para ALS-V-…, mas a linha seguinte é …`).
+
+**Dados de entrada**
+
+| Dado | Obrigatório | Observação |
+|---|---|---|
+| PDFs ou ZIP | Sim | Memoriais descritivos gerados pelo SIGEF. |
+| Data do fecho | Opcional | Vem com a data de hoje e pode ser apagada. |
+| Quadro com os dados do imóvel | Opcional | Liga ou desliga o quadro no início do documento. |
+| Logo | Opcional | Imagem no topo do documento. |
+| Pasta de saída | Sim | Onde os arquivos Word são salvos. |
+
+**Resultados**
+
+Um Word por PDF, chamado `Memorial - <denominação>.docx`, com o logo e o quadro com os dados do imóvel (se escolhidos), a descrição do perímetro em texto corrido, o fecho com local e data e a assinatura do responsável técnico.
+
+**Observações**
+
+A leitura de PDF usa a biblioteca **pypdf**, que já vem no Restaure; não é preciso instalar nada. Se aparecer aviso de linha no log, confira aquela linha no PDF original: pode ser outra marca d'água sobre a tabela ou um PDF fora do padrão do SIGEF.
 
 ---
 
@@ -255,6 +330,7 @@ As ferramentas podem ser usadas de forma independente, mas se complementam:
 2. Monte o levantamento nas tabelas `parcela`, `vertice` e `limite` do `GeoDataBase.gpkg` ou do `GeoRural.gpkg`.
 3. Confira área e perímetro no SGL com o **Painel de medidas ao vivo**.
 4. Gere as planilhas com o **ODS PRO**.
+5. Gere o memorial descritivo e a planta com o **Memorial e Planta**. Depois da certificação, use o **Memorial SIGEF** para passar o PDF do memorial do SIGEF para texto corrido.
 
 **Regularização ambiental**
 
