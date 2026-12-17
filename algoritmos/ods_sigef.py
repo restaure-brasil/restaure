@@ -1388,7 +1388,8 @@ def verificar_conexao_parcela(parcela, vertices, limites, vizinhas=None,
          coincide com um nó da linha de limite (e com o ponto vértice);
       4) código do vértice NÃO repetido na mesma aba (parte);
       5) confrontante que repete a denominação da parcela deve mencionar
-         "parte" (ex.: "Fazenda X - Parte 2");
+         "parte" (ex.: "Fazenda X - Parte 2"). Com a opção "Perímetro
+         multiparte" esta conferência também NÃO é feita;
       6) limite de tipo "LA6": o confrontante deve corresponder ao polígono
          vizinho que divide aquele lado (denominação da parcela vizinha, com
          "- Parte N" quando ela é multiparte; vale também para outra parte da
@@ -1467,7 +1468,7 @@ def verificar_conexao_parcela(parcela, vertices, limites, vizinhas=None,
                     la6_ja_avisados.add((feat_l.id(), numero))
                     pendencias.append(pendencia)
 
-            if (feat_l is not None and denominacao
+            if (not perimetro and feat_l is not None and denominacao
                     and feat_l.id() not in confrontantes_ja_avisados):
                 confrontan = _normalizar_nome(attr_texto(feat_l, 'confrontan'))
                 if (re.search(r'(?<!\w)' + re.escape(denominacao) + r'(?!\w)',
@@ -1832,8 +1833,7 @@ class OdsProGenerator(QgsProcessingAlgorithm):
         self.addParameter(
             QgsProcessingParameterBoolean(
                 self.PERIMETRO,
-                self.tr('Perímetro (limite LA6 pode ter nome diferente do '
-                        'confrontante, sem restrição)'),
+                self.tr('Perímetro multiparte'),
                 defaultValue=False
             )
         )
