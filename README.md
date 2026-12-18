@@ -112,7 +112,7 @@ Uma planilha ODS por lote, com o nome tirado da coluna `denominacao`. Em lotes m
 
 Requer **LibreOffice**. Para os atributos de cada camada do banco, o passo a passo e as demais opções, veja a página [ODS PRO](https://github.com/Restaure-brasil/restaure/wiki/ODS-PRO) na wiki.
 
-> 💡 Baseado na ferramenta *GeoRural para Planilha ODS*, do plugin [GeoINCRA](https://github.com/OpenGeoOne/GeoINCRA) ([GeoOne](https://geoone.com.br/)).
+> 💡 Adaptações inspiradas no plugin [GeoINCRA](https://github.com/OpenGeoOne/GeoINCRA) ([GeoOne](https://geoone.com.br/)), para atender projetos com grande volume de dados.
 
 ---
 
@@ -353,29 +353,25 @@ Para instruções detalhadas sobre atributos, parâmetros, regras de cálculo, f
 
 ## Desenvolvedores e Colaboradores
 
-### Desenvolvedores
+**Desenvolvedores**
 
-O Plugin Restaure é desenvolvido por:
-
-| Desenvolvedor | LinkedIn |
+| Nome | LinkedIn |
 |---|---|
 | **Dra. Ranieli dos Anjos** | [![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/ranieli-dos-anjos-de-souza-5a291b32/) |
 | **Dr. Valdir Moura** | [![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/valdir-moura-181a7b14) |
-| **Carolina Potratz** | [![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/carolina-potratz-giraldello) |
-| **Fernanda Gessner** | [![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/fernanda-guerra-086334449) |
 | **Maik Rodrigues** | [![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/maikrodriguess/) |
-| **Márcio Guerra** | [![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/m%C3%A1rcio-guerra-69b8833b3) |
 | **Mychelle Novais** | [![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/mychelle-novais/) |
 
-### Colaboradores
+**Colaboradores**
 
-| Colaborador | Organização | Contribuição | LinkedIn |
-|---|---|---|---|
-| **Leandro França** | [GeoOne](https://geoone.com.br/) | A ferramenta *GeoRural para Planilha ODS*, do plugin [GeoINCRA](https://github.com/OpenGeoOne/GeoINCRA), foi a base do **ODS PRO** | [![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/geoleandrofranca/) |
+| Nome | LinkedIn |
+|---|---|
+| **Carolina Potratz** | [![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/carolina-potratz-giraldello) |
+| **Fernanda Gessner** | [![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/fernanda-guerra-086334449) |
+| **Leandro França** ([GeoOne](https://geoone.com.br/)) | [![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/geoleandrofranca/) |
+| **Márcio Guerra** | [![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/m%C3%A1rcio-guerra-69b8833b3) |
 
-### Agradecimentos
-
-O **ODS PRO** foi desenvolvido a partir da ferramenta **GeoRural para Planilha ODS**, que faz parte do plugin [**GeoINCRA**](https://github.com/OpenGeoOne/GeoINCRA) da [GeoOne](https://geoone.com.br/). Agradecemos a Leandro França e à equipe da GeoOne pela ferramenta e pela contribuição à comunidade QGIS.
+> **Observação:** o plugin [GeoINCRA](https://github.com/OpenGeoOne/GeoINCRA), da [GeoOne](https://geoone.com.br/), serviu de inspiração para as adaptações implementadas no **ODS PRO**, voltadas a projetos com grande volume de dados.
 
 ---
 
