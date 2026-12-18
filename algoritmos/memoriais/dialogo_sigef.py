@@ -15,6 +15,7 @@ from qgis.PyQt.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QFormLayout,
 from qgis.gui import QgsFileWidget
 
 from .versao import versao
+from ...traducao import tr
 
 CHAVE = "restaure_memorial_planta/"
 
@@ -23,22 +24,23 @@ class DialogoSigef(QDialog):
     def __init__(self, iface, parent=None):
         super().__init__(parent)
         self.iface = iface
-        self.setWindowTitle(f"Restaure – Memorial SIGEF (PDF → memorial em texto)  (Restaure {versao()})")
+        self.setWindowTitle(tr("Restaure – Memorial SIGEF (PDF → memorial em texto)  (Restaure {})").format(
+            versao()))
         self.resize(620, 620)
         s = QSettings()
         lay = QVBoxLayout(self)
 
-        info = QLabel("Escolha o(s) PDF(s) de memorial descritivo gerado(s) pelo SIGEF, ou um ZIP com vários. "
-                      "Para cada PDF sai um Word com o memorial em texto corrido, com os dados lidos do PDF.")
+        info = QLabel(tr("Escolha o(s) PDF(s) de memorial descritivo gerado(s) pelo SIGEF, ou um ZIP com vários. "
+                         "Para cada PDF sai um Word com o memorial em texto corrido, com os dados lidos do PDF."))
         info.setWordWrap(True)
         lay.addWidget(info)
 
-        gb = QGroupBox("Arquivos")
+        gb = QGroupBox(tr("Arquivos"))
         v = QVBoxLayout(gb)
         h = QHBoxLayout()
-        bt_add = QPushButton("Adicionar PDF ou ZIP…")
+        bt_add = QPushButton(tr("Adicionar PDF ou ZIP…"))
         bt_add.clicked.connect(self.adicionar)
-        bt_limpar = QPushButton("Limpar lista")
+        bt_limpar = QPushButton(tr("Limpar lista"))
         bt_limpar.clicked.connect(lambda: self.lista.clear())
         h.addWidget(bt_add)
         h.addWidget(bt_limpar)
@@ -50,15 +52,15 @@ class DialogoSigef(QDialog):
 
         fo = QFormLayout()
         self.ed_data = QLineEdit(QDate.currentDate().toString("dd/MM/yyyy"))
-        self.ed_data.setToolTip("Data no fecho do memorial. Deixe vazio para sair em branco.")
-        fo.addRow("Data do memorial:", self.ed_data)
-        self.ck_tabela = QCheckBox("Incluir quadro com os dados do imóvel no início")
+        self.ed_data.setToolTip(tr("Data no fecho do memorial. Deixe vazio para sair em branco."))
+        fo.addRow(tr("Data do memorial:"), self.ed_data)
+        self.ck_tabela = QCheckBox(tr("Incluir quadro com os dados do imóvel no início"))
         self.ck_tabela.setChecked(True)
         fo.addRow(self.ck_tabela)
         self.fw_logo = QgsFileWidget()
-        self.fw_logo.setFilter("Imagens (*.png *.jpg *.jpeg *.bmp *.gif *.svg)")
+        self.fw_logo.setFilter(tr("Imagens") + " (*.png *.jpg *.jpeg *.bmp *.gif *.svg)")
         self.fw_logo.setFilePath(s.value(CHAVE + "logo", ""))
-        fo.addRow("Logo (opcional):", self.fw_logo)
+        fo.addRow(tr("Logo (opcional):"), self.fw_logo)
         self.fw_saida = QgsFileWidget()
         try:
             modo_pasta = QgsFileWidget.StorageMode.GetDirectory
@@ -66,24 +68,24 @@ class DialogoSigef(QDialog):
             modo_pasta = getattr(QgsFileWidget, "GetDirectory")
         self.fw_saida.setStorageMode(modo_pasta)
         self.fw_saida.setFilePath(s.value(CHAVE + "pasta_sigef", s.value(CHAVE + "pasta", os.path.expanduser("~"))))
-        fo.addRow("Pasta de saída:", self.fw_saida)
+        fo.addRow(tr("Pasta de saída:"), self.fw_saida)
         lay.addLayout(fo)
 
-        self.ck_abrir = QCheckBox("Abrir o resultado ao terminar")
+        self.ck_abrir = QCheckBox(tr("Abrir o resultado ao terminar"))
         self.ck_abrir.setChecked(True)
         lay.addWidget(self.ck_abrir)
         self.barra = QProgressBar()
         lay.addWidget(self.barra)
         self.log = QPlainTextEdit()
         self.log.setReadOnly(True)
-        self.log.setPlaceholderText("Avisos e resultado aparecem aqui.")
+        self.log.setPlaceholderText(tr("Avisos e resultado aparecem aqui."))
         lay.addWidget(self.log, 1)
         hb = QHBoxLayout()
         hb.addStretch(1)
-        self.bt_gerar = QPushButton("Gerar memoriais")
+        self.bt_gerar = QPushButton(tr("Gerar memoriais"))
         self.bt_gerar.setDefault(True)
         self.bt_gerar.clicked.connect(self.gerar)
-        bt_fechar = QPushButton("Fechar")
+        bt_fechar = QPushButton(tr("Fechar"))
         bt_fechar.clicked.connect(self.close)
         hb.addWidget(self.bt_gerar)
         hb.addWidget(bt_fechar)
@@ -91,8 +93,8 @@ class DialogoSigef(QDialog):
 
     def adicionar(self):
         arqs, _ = QFileDialog.getOpenFileNames(
-            self, "Memoriais do SIGEF (PDF ou ZIP)", QSettings().value(CHAVE + "ult_pdf", ""),
-            "Memoriais (*.pdf *.zip);;PDF (*.pdf);;ZIP (*.zip)")
+            self, tr("Memoriais do SIGEF (PDF ou ZIP)"), QSettings().value(CHAVE + "ult_pdf", ""),
+            tr("Memoriais") + " (*.pdf *.zip);;PDF (*.pdf);;ZIP (*.zip)")
         if not arqs:
             return
         QSettings().setValue(CHAVE + "ult_pdf", os.path.dirname(arqs[0]))
@@ -129,10 +131,10 @@ class DialogoSigef(QDialog):
         from .core import leitor_sigef, memorial_sigef_doc
         pasta = self.fw_saida.filePath()
         if self.lista.count() == 0:
-            QMessageBox.warning(self, "Memorial SIGEF", "Adicione pelo menos um PDF ou ZIP.")
+            QMessageBox.warning(self, tr("Memorial SIGEF"), tr("Adicione pelo menos um PDF ou ZIP."))
             return
         if not pasta or not os.path.isdir(pasta):
-            QMessageBox.warning(self, "Memorial SIGEF", "Escolha uma pasta de saída que exista.")
+            QMessageBox.warning(self, tr("Memorial SIGEF"), tr("Escolha uma pasta de saída que exista."))
             return
         s = QSettings()
         s.setValue(CHAVE + "pasta_sigef", pasta)
@@ -141,7 +143,7 @@ class DialogoSigef(QDialog):
         if self.fw_logo.filePath().strip():
             logo = memorial_sigef_doc.carregar_logo(self.fw_logo.filePath().strip())
             if logo is None:
-                self.log.appendPlainText("⚠ Não consegui abrir a imagem do logo; gerando sem logo.")
+                self.log.appendPlainText(tr("⚠ Não consegui abrir a imagem do logo; gerando sem logo."))
 
         self.bt_gerar.setEnabled(False)
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
@@ -167,19 +169,20 @@ class DialogoSigef(QDialog):
                     memorial_sigef_doc.gerar(d, destino, logo=logo, data=self.ed_data.text().strip(),
                                              tabela=self.ck_tabela.isChecked())
                     gerados.append(destino)
-                    self.log.appendPlainText(f"✔ {nome_pdf}: {len(d['vertices'])} vértices, "
-                                             f"{d['imovel'].get('area', '')} → {os.path.basename(destino)}")
+                    self.log.appendPlainText(tr("✔ {}: {} vértices, {} → {}").format(
+                        nome_pdf, len(d["vertices"]), d["imovel"].get("area", ""), os.path.basename(destino)))
                     for a in d["avisos"]:
                         self.log.appendPlainText(f"   ⚠ {a}")
                 except PermissionError:
-                    self.log.appendPlainText(f"⚠ {nome_pdf}: não consegui gravar (o Word está aberto?).")
+                    self.log.appendPlainText(tr("⚠ {}: não consegui gravar (o Word está aberto?).").format(nome_pdf))
                 except Exception as e:
                     self.log.appendPlainText(f"⚠ {nome_pdf}: {e}")
                 self.barra.setValue(i)
                 QApplication.processEvents()
-            self.log.appendPlainText(f"Concluído: {len(gerados)} de {len(pdfs)} memorial(is) em {pasta}.")
+            self.log.appendPlainText(tr("Concluído: {} de {} memorial(is) em {}.").format(
+                len(gerados), len(pdfs), pasta))
         except Exception:
-            self.log.appendPlainText("Erro:\n" + traceback.format_exc())
+            self.log.appendPlainText(tr("Erro:") + "\n" + traceback.format_exc())
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
             QApplication.restoreOverrideCursor()

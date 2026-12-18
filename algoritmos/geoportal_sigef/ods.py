@@ -11,6 +11,7 @@ from qgis.core import (QgsCoordinateReferenceSystem, QgsCoordinateTransform,
                        QgsPointXY, QgsPolygon, QgsProject, QgsVectorLayer)
 
 from ...compat import TIPO_DECIMAL as T_DBL, TIPO_INTEIRO as T_INT, TIPO_TEXTO as T_STR
+from ...traducao import tr
 
 NS = {"t": "urn:oasis:names:tc:opendocument:xmlns:table:1.0",
       "x": "urn:oasis:names:tc:opendocument:xmlns:text:1.0",
@@ -97,7 +98,7 @@ def _crs(src, mc, hemisf):
         return QgsCoordinateReferenceSystem("EPSG:4674")
     m = re.search(r"\d+", mc or "")
     if not m:
-        raise ErroOds("meridiano central não encontrado")
+        raise ErroOds(tr("meridiano central não encontrado"))
     fuso = round((183 - abs(int(m.group()))) / 6)
     norte = _norm(hemisf).startswith("n")
     return QgsCoordinateReferenceSystem("EPSG:%d" % ((31954 if norte else 31960) + fuso))
@@ -172,7 +173,7 @@ def _perimetro(tab, aba, mc, log, arquivo):
             y = _dms(c[3]) if geo else float(c[3].replace(",", "."))
         except ValueError:
             if "-" in c[0]:
-                log("  ⚠ {} ({}): vértice {} ignorado, coordenada ilegível"
+                log("  " + tr("⚠ {} ({}): vértice {} ignorado, coordenada ilegível")
                     .format(arquivo, aba, c[0]), True)
             continue
         vertices.append({
@@ -183,7 +184,7 @@ def _perimetro(tab, aba, mc, log, arquivo):
     if len(vertices) < 3:
         return None
     if all(v["sx"] is None and v["z"] is None for v in vertices):
-        log("  ⚠ {} ({}): sigmas e altitude não encontrados. Primeira linha lida: {}"
+        log("  " + tr("⚠ {} ({}): sigmas e altitude não encontrados. Primeira linha lida: {}")
             .format(arquivo, aba, " | ".join(linhas[0])), True)
     nome = cab.get("nome", "")
     return {"arquivo": arquivo, "aba": "{} - {}".format(aba, nome) if nome else aba,
@@ -194,17 +195,17 @@ def ler_ods(dados, arquivo, log):
     try:
         z = zipfile.ZipFile(io.BytesIO(dados))
     except zipfile.BadZipFile:
-        raise ErroOds("não é uma planilha ODS válida")
+        raise ErroOds(tr("não é uma planilha ODS válida"))
     with z:
         try:
             if b"encryption-data" in z.read("META-INF/manifest.xml"):
-                raise ErroOds("planilha com senha de abertura")
+                raise ErroOds(tr("planilha com senha de abertura"))
         except KeyError:
             pass
         try:
             raiz = ET.fromstring(z.read("content.xml"))
         except (KeyError, ET.ParseError):
-            raise ErroOds("conteúdo ilegível")
+            raise ErroOds(tr("conteúdo ilegível"))
     mc = _meridiano(raiz)
     ident, perimetros = {}, []
     for tab in raiz.iter(_q("t", "table")):
@@ -216,7 +217,7 @@ def ler_ods(dados, arquivo, log):
             if p:
                 perimetros.append(p)
     if not perimetros:
-        raise ErroOds("nenhum perímetro com vértices (fora do modelo SIGEF?)")
+        raise ErroOds(tr("nenhum perímetro com vértices (fora do modelo SIGEF?)"))
     for p in perimetros:
         p["ident"] = ident
     return perimetros
@@ -244,7 +245,7 @@ def coletar(caminhos, log, cancelado):
             if c.lower().endswith(".zip"):
                 antes = len(planilhas)
                 _ods_de_zip(dados, planilhas)
-                log("{}: {} planilha(s)".format(os.path.basename(c), len(planilhas) - antes))
+                log(tr("{}: {} planilha(s)").format(os.path.basename(c), len(planilhas) - antes))
             else:
                 planilhas.append((os.path.basename(c), dados))
         except (OSError, zipfile.BadZipFile) as e:
@@ -259,8 +260,8 @@ def coletar(caminhos, log, cancelado):
             erros += 1
             log("✘ {}: {}".format(nome, e), True)
         if i % 20 == 0:
-            log("  {} de {} planilhas lidas…".format(i, len(planilhas)))
-    log("Lidas {} planilha(s): {} perímetro(s), {} com erro.".format(
+            log("  " + tr("{} de {} planilhas lidas…").format(i, len(planilhas)))
+    log(tr("Lidas {} planilha(s): {} perímetro(s), {} com erro.").format(
         len(planilhas), len(perimetros), erros))
     return perimetros
 
@@ -282,16 +283,16 @@ def gerar_camadas(perimetros, tipos, log):
     da.setSourceCrs(crs, ctx)
     da.setEllipsoid(crs.ellipsoidAcronym() or "EPSG:7019")
 
-    v_cam = _nova("PointZ", "Vértices ODS", crs, [
+    v_cam = _nova("PointZ", tr("Vértices ODS"), crs, [
         ("vertice", T_STR), ("tipo_verti", T_STR), ("metodo_pos", T_STR),
         ("coord_x", T_DBL), ("coord_y", T_DBL), ("altitude", T_DBL),
         ("sigma_x", T_DBL), ("sigma_y", T_DBL), ("sigma_z", T_DBL),
         ("arquivos", T_STR), ("conflito", T_STR)])
-    l_cam = _nova("LineStringZ", "Limites ODS", crs, [
+    l_cam = _nova("LineStringZ", tr("Limites ODS"), crs, [
         ("tipo", T_STR), ("confrontan", T_STR), ("cns", T_STR), ("matricula", T_STR),
         ("de", T_STR), ("para", T_STR), ("comprim_m", T_DBL),
         ("parcela", T_STR), ("arquivo", T_STR)])
-    p_cam = _nova("MultiPolygonZ", "Parcelas ODS", crs, [
+    p_cam = _nova("MultiPolygonZ", tr("Parcelas ODS"), crs, [
         ("arquivo", T_STR), ("perimetro", T_STR), ("nome", T_STR),
         ("denominacao", T_STR), ("cpf_cnpj", T_STR), ("pessoa", T_STR),
         ("nat_serv", T_STR), ("natureza", T_STR), ("situacao", T_STR),
@@ -301,14 +302,14 @@ def gerar_camadas(perimetros, tipos, log):
     vert = {}
     lims, pars = [], []
     for p in perimetros:
-        tr = None if p["crs"] == crs else QgsCoordinateTransform(p["crs"], crs, ctx)
+        transf = None if p["crs"] == crs else QgsCoordinateTransform(p["crs"], crs, ctx)
         idt = p["ident"]
         rotulo = idt.get("denominacao") or idt.get("nome") or p["arquivo"]
         pts, vs = [], p["vertices"]
         for v in vs:
             x, y = v["x"], v["y"]
-            if tr:
-                q = tr.transform(QgsPointXY(x, y))
+            if transf:
+                q = transf.transform(QgsPointXY(x, y))
                 x, y = q.x(), q.y()
             pts.append(QgsPoint(x, y, v["z"] or 0.0))
             entradas = vert.setdefault(v["codigo"], [])
@@ -364,7 +365,7 @@ def gerar_camadas(perimetros, tipos, log):
         conflito = "sim" if len(entradas) > 1 else ""
         if conflito:
             conflitos += 1
-            log("⚠ Vértice {} com coordenadas diferentes em: {}".format(
+            log(tr("⚠ Vértice {} com coordenadas diferentes em: {}").format(
                 cod, " × ".join(", ".join(sorted(e["arquivos"])) for e in entradas)), True)
         for e in entradas:
             v = e["v"]
@@ -379,8 +380,8 @@ def gerar_camadas(perimetros, tipos, log):
                               ", ".join(sorted(e["arquivos"]))[:254], conflito])
             vfs.append(ft)
     if conflitos:
-        log("{} vértice(s) com coordenadas diferentes entre planilhas "
-            "(campo conflito = sim).".format(conflitos), True)
+        log(tr("{} vértice(s) com coordenadas diferentes entre planilhas "
+               "(campo conflito = sim).").format(conflitos), True)
 
     v_cam.dataProvider().addFeatures(vfs)
     l_cam.dataProvider().addFeatures(lims)

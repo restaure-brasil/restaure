@@ -99,6 +99,15 @@ except AttributeError:
     LOG_CRITICO = getattr(Qgis, "Critical")
 
 
+# dica de família da fonte: sem a fonte pedida (ex.: Arial no Linux), o Qt usa
+# outra sem serifa em vez de uma qualquer (QFont.StyleHint: enum com escopo no Qt6)
+from qgis.PyQt.QtGui import QFont  # noqa: E402
+try:
+    DICA_FONTE_SEM_SERIFA = QFont.StyleHint.SansSerif
+except AttributeError:
+    DICA_FONTE_SEM_SERIFA = getattr(QFont, "SansSerif")
+
+
 def geometrias_iguais(a, b):
     """isGeosEqual foi descontinuado no QGIS 4.2 em favor de
     isTopologicallyEqual (que também usa o GEOS por padrão)."""

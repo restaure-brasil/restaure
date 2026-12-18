@@ -20,9 +20,10 @@ except ImportError:
     from qgis.PyQt.QtWidgets import QAction
 
 from .. import PASTA_PLUGIN
+from ...traducao import tr
 from ..lancador import FerramentaInterativa
 
-NOME = "Geodatabase SIGEF - Importar dados do Geoportal"
+NOME = tr("Geodatabase SIGEF - Importar dados do Geoportal")
 ICONE = os.path.join(PASTA_PLUGIN, "docs", "images", "icon_geoportal.png")
 MENU_PLUGIN = "&Restaure"
 _MENU = None                  # MenuGeoportal ativo (só existe com a interface do QGIS)
@@ -41,10 +42,10 @@ class MenuGeoportal:
         global _MENU
         mw = self.iface.mainWindow()
         self.acao = QAction(QIcon(ICONE), NOME, mw)
-        self.acao.setToolTip("Parcelas do SIGEF pelo Geoportal do INCRA, limites com "
-                             "confrontantes e planilhas ODS")
+        self.acao.setToolTip(tr("Parcelas do SIGEF pelo Geoportal do INCRA, limites com "
+                                "confrontantes e planilhas ODS"))
         self.acao.triggered.connect(self.abrir)
-        self.menu = QMenu("Georreferenciamento", mw)
+        self.menu = QMenu(tr("Georreferenciamento"), mw)
         self.menu.addAction(self.acao)
         self.iface.addPluginToMenu(MENU_PLUGIN, self.menu.menuAction())
         _MENU = self
@@ -71,7 +72,7 @@ class MenuGeoportal:
 class ImportarGeoportalSigef(FerramentaInterativa):
     """Entrada na Caixa de Ferramentas: abre a janela do importador."""
 
-    MENSAGEM_SEM_INTERFACE = "O importador do Geoportal SIGEF só abre com a interface do QGIS."
+    MENSAGEM_SEM_INTERFACE = tr("O importador do Geoportal SIGEF só abre com a interface do QGIS.")
 
     def alvo(self):
         return _MENU.abrir if _MENU is not None else None
@@ -83,7 +84,7 @@ class ImportarGeoportalSigef(FerramentaInterativa):
         return NOME
 
     def group(self):
-        return "1. Georreferenciamento"
+        return tr("1. Georreferenciamento")
 
     def groupId(self):
         return "georreferenciamento"
@@ -96,19 +97,19 @@ class ImportarGeoportalSigef(FerramentaInterativa):
             os.path.join(PASTA_PLUGIN, "docs", "images", "icon.png")).toString()
         return (
             f'<p><img src="{url_logo}" width="96" height="96"></p>'
-            "<p>Busca parcelas certificadas do SIGEF no Geoportal do INCRA pelos códigos "
-            "(cole links, textos ou planilhas: os códigos são encontrados sozinhos) ou por uma "
-            "área de referência (camada de polígonos ou área visível do mapa), e gera as "
-            "camadas de parcelas e de limites com os confrontantes.</p>"
-            "<p>Cada consulta alimenta uma base salva no perfil do QGIS, usada quando o "
-            "Geoportal estiver fora do ar. A base pode ser baixada para uma região ou para o "
-            "Brasil inteiro.</p>"
-            "<p>Também importa planilhas ODS do SIGEF (uma, várias ou ZIPs) em vértices, limites "
-            "e parcelas. As camadas podem ser salvas em GeoPackage.</p>"
-            "<p>Também em Complementos › Restaure › Georreferenciamento.</p>"
-            "<p>Elaborado por Dra. Ranieli dos Anjos de Souza e Dr. Valdir Moura</p>"
-            "<p>Contato para treinamento: restaurear@gmail.com</p>"
-            '<p><a href="https://wa.me/5569993512657">Fale conosco</a></p>'
+            "<p>" + tr("Busca parcelas certificadas do SIGEF no Geoportal do INCRA pelos códigos "
+                       "(cole links, textos ou planilhas: os códigos são encontrados sozinhos) ou por uma "
+                       "área de referência (camada de polígonos ou área visível do mapa), e gera as "
+                       "camadas de parcelas e de limites com os confrontantes.") + "</p>"
+            "<p>" + tr("Cada consulta alimenta uma base salva no perfil do QGIS, usada quando o "
+                       "Geoportal estiver fora do ar. A base pode ser baixada para uma região ou para o "
+                       "Brasil inteiro.") + "</p>"
+            "<p>" + tr("Também importa planilhas ODS do SIGEF (uma, várias ou ZIPs) em vértices, limites "
+                       "e parcelas. As camadas podem ser salvas em GeoPackage.") + "</p>"
+            "<p>" + tr("Também em Complementos › Restaure › Georreferenciamento.") + "</p>"
+            "<p>" + tr("Elaborado por Dra. Ranieli dos Anjos de Souza e Dr. Valdir Moura") + "</p>"
+            "<p>" + tr("Contato para treinamento: restaurear@gmail.com") + "</p>"
+            '<p><a href="https://wa.me/5569993512657">' + tr("Fale conosco") + "</a></p>"
         )
 
     def createInstance(self):

@@ -35,6 +35,7 @@ from qgis.PyQt.QtWidgets import (
 from ..compat import (
     FILTRO_CAMADA_PONTO, GEOM_LINHA, GEOM_POLIGONO, GEOM_PONTO, TIPO_DECIMAL, TIPO_INTEIRO, TIPO_TEXTO,
 )
+from ..traducao import tr
 from . import PASTA_PLUGIN
 from .lancador import FerramentaInterativa
 
@@ -43,7 +44,7 @@ try:                                          # Qt6: QAction fica em QtGui
 except ImportError:
     from qgis.PyQt.QtWidgets import QAction
 
-NOME = "Painel de medidas ao vivo"
+NOME = tr("Painel de medidas ao vivo")
 ICONE = os.path.join(PASTA_PLUGIN, "docs", "images", "icon_medidas.png")
 CFG = "medidas_ao_vivo/"      # chave do QSettings (mesma da versão avulsa: mantém as escolhas)
 LIMITE_TOTAL = 20000          # acima disso, sem seleção, não mede a camada inteira
@@ -158,7 +159,7 @@ def criar_coluna(camada, campo=CAMPO_Z, sobrescrever=False):
         idx = camada.fields().lookupField(campo)
         criada = True
     n = 0
-    camada.beginEditCommand("Medidas ao vivo: preencher coluna {}".format(campo))
+    camada.beginEditCommand(tr("Medidas ao vivo: preencher coluna {}").format(campo))
     for f in camada.getFeatures():
         zg = z_geometria(f.geometry())
         if not z_valido(zg):
@@ -180,7 +181,7 @@ def pontos_seguem_coluna(camada, campo=CAMPO_Z):
     if not camada.isEditable():
         camada.startEditing()
     n = 0
-    camada.beginEditCommand("Medidas ao vivo: Z dos pontos pela coluna")
+    camada.beginEditCommand(tr("Medidas ao vivo: Z dos pontos pela coluna"))
     for f in camada.getFeatures():
         zc = valor_coluna(f, idx)
         if not z_valido(zc):
@@ -253,7 +254,7 @@ def atualizar_alvos(pontos, alvos, campo=CAMPO_Z):
         indice = IndicePontos(pontos, alvo.crs(), campo)
         if not alvo.isEditable():
             alvo.startEditing()
-        alvo.beginEditCommand("Medidas ao vivo: Z pelos pontos")
+        alvo.beginEditCommand(tr("Medidas ao vivo: Z pelos pontos"))
         for f in alvo.getFeatures():
             g = f.geometry()
             if g is None or g.isEmpty():
@@ -297,7 +298,7 @@ def camada_sem_ponto(sem_ponto):
         return None
     crs = sem_ponto[0][5]
     lyr = QgsVectorLayer("Point?crs={}".format(crs.authid() or crs.toWkt()),
-                         "Vértices sem ponto (Medidas ao vivo)", "memory")
+                         tr("Vértices sem ponto (Medidas ao vivo)"), "memory")
     pr = lyr.dataProvider()
     pr.addAttributes([QgsField("camada", TIPO_TEXTO), QgsField("feicao", TIPO_INTEIRO),
                       QgsField("n_vertice", TIPO_INTEIRO)])
@@ -441,9 +442,9 @@ def _perimetro_plano(g):
 
 
 def utm_automatico(lyr, geoms):
-    tr = QgsCoordinateTransform(lyr.crs(), _sirgas(), QgsProject.instance())
+    ct = QgsCoordinateTransform(lyr.crs(), _sirgas(), QgsProject.instance())
     g = next((x for x in geoms if x is not None and not x.isEmpty()), None)
-    c = tr.transform(g.boundingBox().center() if g is not None else lyr.extent().center())
+    c = ct.transform(g.boundingBox().center() if g is not None else lyr.extent().center())
     zona = int((c.x() + 180) / 6) + 1
     return QgsCoordinateReferenceSystem.fromEpsgId((31960 if c.y() < 0 else 31954) + zona)
 
@@ -467,24 +468,24 @@ def diagnosticar(lyr):
     if gt == GEOM_PONTO:
         r = conferir_z(lyr)
         if r["campo"] is None and not tem_z:
-            return {"camada": lyr, "tipo": "2d", "texto": "pontos 2D, sem coluna z",
+            return {"camada": lyr, "tipo": "2d", "texto": tr("pontos 2D, sem coluna z"),
                     "preenchivel": False}
         partes = []
         if r["diferentes"]:
-            partes.append("%s com coluna z ≠ Z (vale a coluna)" % _fmt_int(len(r["diferentes"])))
+            partes.append(tr("%s com coluna z ≠ Z (vale a coluna)") % _fmt_int(len(r["diferentes"])))
         if tem_z and r["so_coluna"]:
-            partes.append("%s com z só na coluna" % _fmt_int(r["so_coluna"]))
+            partes.append(tr("%s com z só na coluna") % _fmt_int(r["so_coluna"]))
         if r["campo"] and r["so_geometria"]:
-            partes.append("%s com z só na geometria" % _fmt_int(r["so_geometria"]))
+            partes.append(tr("%s com z só na geometria") % _fmt_int(r["so_geometria"]))
         if r["sem_altitude"]:
-            partes.append("%s sem z nenhum" % _fmt_int(r["sem_altitude"]))
+            partes.append(tr("%s sem z nenhum") % _fmt_int(r["sem_altitude"]))
         if not partes:
             return None
         return {"camada": lyr, "tipo": "pontos",
-                "texto": "; ".join(partes) + " (de %s pontos)" % _fmt_int(r["total"]),
+                "texto": tr("{} (de {} pontos)").format("; ".join(partes), _fmt_int(r["total"])),
                 "preenchivel": bool(r["diferentes"] or r["so_coluna"] or r["so_geometria"])}
     if not tem_z:
-        return {"camada": lyr, "tipo": "2d", "texto": "camada 2D: não guarda z",
+        return {"camada": lyr, "tipo": "2d", "texto": tr("camada 2D: não guarda z"),
                 "preenchivel": False}
     total = sem = 0
     for f in lyr.getFeatures():
@@ -501,7 +502,7 @@ def diagnosticar(lyr):
         return None
     mais = "+" if total > LIMITE_VERTICES else ""
     return {"camada": lyr, "tipo": "vertices",
-            "texto": "%s%s de %s%s vértices sem z" % (_fmt_int(sem), mais, _fmt_int(total), mais),
+            "texto": tr("%s%s de %s%s vértices sem z") % (_fmt_int(sem), mais, _fmt_int(total), mais),
             "preenchivel": True}
 
 
@@ -527,14 +528,14 @@ class DialogoCamadasSemZ(QDialog):
         super().__init__(parent or iface.mainWindow())
         self.iface = iface
         self.itens = itens
-        self.setWindowTitle("Camadas sem z – %s" % NOME)
+        self.setWindowTitle(tr("Camadas sem z – %s") % NOME)
         self.setMinimumWidth(560)
         lay = QVBoxLayout(self)
-        lay.addWidget(QLabel(
+        lay.addWidget(QLabel(tr(
             "Estas camadas têm vértices sem altitude (z vazio ou 0). O cálculo continua; "
             "nesses vértices a precisão do SGL diminui.\nMarque as que quer preencher ou "
             "clique em Ignorar. Este aviso só volta quando o painel for fechado e aberto "
-            "de novo."))
+            "de novo.")))
         self.lista = QListWidget()
         for i, d in enumerate(itens):
             it = QListWidgetItem("%s — %s" % (d["camada"].name(), d["texto"]))
@@ -544,13 +545,13 @@ class DialogoCamadasSemZ(QDialog):
                 it.setCheckState(DESMARCADO)
             else:
                 it.setFlags(HABILITADO)
-                it.setToolTip("Não dá para preencher aqui: converta a camada para 3D ou "
-                              "gere o z a partir de um MDE.")
+                it.setToolTip(tr("Não dá para preencher aqui: converta a camada para 3D ou "
+                                 "gere o z a partir de um MDE."))
             self.lista.addItem(it)
         lay.addWidget(self.lista)
 
         hb = QHBoxLayout()
-        hb.addWidget(QLabel("Polígonos e linhas recebem o z dos pontos de:"))
+        hb.addWidget(QLabel(tr("Polígonos e linhas recebem o z dos pontos de:")))
         self.cb_pontos = QComboBox()
         for lyr in QgsProject.instance().mapLayers().values():
             if isinstance(lyr, QgsVectorLayer) and \
@@ -561,15 +562,15 @@ class DialogoCamadasSemZ(QDialog):
             self.cb_pontos.setCurrentIndex(i)
         hb.addWidget(self.cb_pontos, 1)
         lay.addLayout(hb)
-        lay.addWidget(QLabel("Pontos: a coluna z e o Z da geometria ficam iguais (vale a "
-                             "coluna; o que estiver vazio é preenchido pelo outro)."))
+        lay.addWidget(QLabel(tr("Pontos: a coluna z e o Z da geometria ficam iguais (vale a "
+                                "coluna; o que estiver vazio é preenchido pelo outro).")))
         self.resultado = QLabel("")
         self.resultado.setWordWrap(True)
         lay.addWidget(self.resultado)
 
         caixa = QDialogButtonBox()
-        self.bt_preencher = QPushButton("Preencher marcadas")
-        self.bt_ignorar = QPushButton("Ignorar")
+        self.bt_preencher = QPushButton(tr("Preencher marcadas"))
+        self.bt_ignorar = QPushButton(tr("Ignorar"))
         caixa.addButton(self.bt_preencher, QDialogButtonBox.ButtonRole.AcceptRole)
         caixa.addButton(self.bt_ignorar, QDialogButtonBox.ButtonRole.RejectRole)
         self.bt_preencher.clicked.connect(self.preencher)
@@ -587,7 +588,7 @@ class DialogoCamadasSemZ(QDialog):
     def preencher(self):
         alvos = self.marcados()
         if not alvos:
-            self.resultado.setText("Nenhuma camada marcada.")
+            self.resultado.setText(tr("Nenhuma camada marcada."))
             return
         msgs = []
         pontos = QgsProject.instance().mapLayer(self.cb_pontos.currentData()) \
@@ -599,27 +600,27 @@ class DialogoCamadasSemZ(QDialog):
                 _, n_col = criar_coluna(lyr, sobrescrever=False)
                 n_geo = pontos_seguem_coluna(lyr)
                 lyr.triggerRepaint()
-                msgs.append("%s: %d coluna(s) preenchida(s) pelo Z, %d ponto(s) com o Z da "
-                            "coluna." % (lyr.name(), n_col, n_geo))
+                msgs.append(tr("%s: %d coluna(s) preenchida(s) pelo Z, %d ponto(s) com o Z da "
+                               "coluna.") % (lyr.name(), n_col, n_geo))
         if linhas_poligonos:
             if pontos is None:
-                msgs.append("Escolha a camada de pontos para preencher polígonos e linhas.")
+                msgs.append(tr("Escolha a camada de pontos para preencher polígonos e linhas."))
             else:
                 rel, sem = atualizar_alvos(pontos, linhas_poligonos)
                 for i in rel:
-                    msgs.append("%s: %s vértice(s) receberam z de '%s'; %s sem ponto "
-                                "correspondente." % (i["camada"], _fmt_int(i["atualizados"]),
+                    msgs.append(tr("%s: %s vértice(s) receberam z de '%s'; %s sem ponto "
+                                   "correspondente.") % (i["camada"], _fmt_int(i["atualizados"]),
                                                      pontos.name(), _fmt_int(i["sem_ponto"])))
                 cam = camada_sem_ponto(sem)
                 if cam is not None:
                     QgsProject.instance().addMapLayer(cam)
-                    msgs.append("Vértices sem ponto: camada '%s'." % cam.name())
+                    msgs.append(tr("Vértices sem ponto: camada '%s'.") % cam.name())
                 for lyr in linhas_poligonos:
                     lyr.triggerRepaint()
-        msgs.append("As camadas ficaram em edição: confira e salve.")
+        msgs.append(tr("As camadas ficaram em edição: confira e salve."))
         self.resultado.setText("\n".join(msgs))
         self.bt_preencher.setEnabled(False)
-        self.bt_ignorar.setText("Fechar")
+        self.bt_ignorar.setText(tr("Fechar"))
 
 
 class AvisoZSessao:
@@ -830,12 +831,12 @@ class Motor(QObject):
                 if poligono:
                     return da.measureArea(g), da.measurePerimeter(g)
                 return None, da.measureLength(g)
-            return medir, "%s (elipsoidal)" % crs.authid()
-        tr = QgsCoordinateTransform(lyr.crs(), crs, prj)
+            return medir, tr("%s (elipsoidal)") % crs.authid()
+        ct = QgsCoordinateTransform(lyr.crs(), crs, prj)
 
         def medir(g):
             g = QgsGeometry(g)
-            g.transform(tr)
+            g.transform(ct)
             if poligono:
                 return g.area(), _perimetro_plano(g)
             return None, g.length()
@@ -845,7 +846,7 @@ class Motor(QObject):
         return medir, rotulo
 
     def _medidor_sgl(self, lyr):
-        tr = QgsCoordinateTransform(lyr.crs(), _sirgas(), QgsProject.instance())
+        ct = QgsCoordinateTransform(lyr.crs(), _sirgas(), QgsProject.instance())
         poligono = lyr.geometryType() == GEOM_POLIGONO
         indice = self._indice_vertices()
         fonte = indice.z_em if indice is not None else None
@@ -853,7 +854,7 @@ class Motor(QObject):
 
         def medir(g, sem_z=None):
             g = QgsGeometry(g)
-            g.transform(tr)
+            g.transform(ct)
             return medir_sgl(g, poligono, sem_z, fonte, fixo)
         return medir, indice
 
@@ -869,7 +870,7 @@ class Motor(QObject):
         res = {"camada": nome, "editando": lyr.isEditable(),
                "poligono": lyr.geometryType() == GEOM_POLIGONO, "erro": None}
         if not lyr.crs().isValid():
-            res["erro"] = "camada sem SRC definido"
+            res["erro"] = tr("camada sem SRC definido")
             return self.ao_calcular(res)
         req = QgsFeatureRequest().setNoAttributes()
         feats = [(f.id(), f.geometry()) for f in lyr.getSelectedFeatures(req) if f.hasGeometry()]
@@ -890,7 +891,7 @@ class Motor(QObject):
         if not feats:
             res["n"] = lyr.featureCount()
             if res["n"] > LIMITE_TOTAL:
-                res["erro"] = "camada grande: selecione as feições"
+                res["erro"] = tr("camada grande: selecione as feições")
                 return self.ao_calcular(res)
             feats = [(f.id(), f.geometry()) for f in lyr.getFeatures(req) if f.hasGeometry()]
         geoms = [g for _, g in feats]
@@ -964,7 +965,7 @@ class MiniMedidor(QFrame):
             "border:1px solid rgba(255,255,255,70)}"
             "QLabel{background:transparent;color:white}")
         self.setCursor(Qt.CursorShape.SizeAllCursor)
-        self.setToolTip("Arraste para mover • clique direito: escolher o SRC, copiar, fechar")
+        self.setToolTip(tr("Arraste para mover • clique direito: escolher o SRC, copiar, fechar"))
 
         lay = QVBoxLayout(self)
         lay.setContentsMargins(12, 6, 12, 8)
@@ -1044,20 +1045,20 @@ class MiniMedidor(QFrame):
         if not res.get("camada"):
             self.lb_cam.setText("")
             self.lb_cam.setVisible(False)
-            self.lb_t.setText("Ative uma camada de polígonos ou linhas")
+            self.lb_t.setText(tr("Ative uma camada de polígonos ou linhas"))
             self._vazio()
         else:
             modo = res.get("modo")
             if modo == "selecao":
-                qual = "%d selecionada(s)" % res["n"]
+                qual = tr("%d selecionada(s)") % res["n"]
             elif modo == "editadas":
-                qual = "%d editada(s)" % res["n"]
+                qual = tr("%d editada(s)") % res["n"]
             else:
-                qual = "total (%d)" % res.get("n", 0)
-            ed = " <span style='color:#FF6B6B'>● editando</span>" if res.get("editando") else ""
+                qual = tr("total (%d)") % res.get("n", 0)
+            ed = " <span style='color:#FF6B6B'>● " + tr("editando") + "</span>" if res.get("editando") else ""
             nome = str(res["camada"])
             curto = nome if len(nome) <= 42 else nome[:40] + "…"
-            self.lb_cam.setText("camada: " + curto)
+            self.lb_cam.setText(tr("camada: {}").format(curto))
             self.lb_cam.setToolTip(nome)
             self.lb_cam.setVisible(True)
             self.lb_t.setText("%s%s" % (qual, ed))
@@ -1073,11 +1074,11 @@ class MiniMedidor(QFrame):
                     dif_a = "%s (%s%%)" % (dif_a, fmt(pct, 2, True))
                 self._escrever("src", res["rotulo_src"], fmt(a1, 4), fmt(p1, 3))
                 self._escrever("sgl", "SGL", fmt(a2, 4), fmt(p2, 3))
-                self._escrever("dif", "diferença", dif_a, fmt(p1 - p2, 3, True))
+                self._escrever("dif", tr("diferença"), dif_a, fmt(p1 - p2, 3, True))
         self._encaixar()
 
     def _vazio(self):
-        for chave, rotulo in (("src", "SRC"), ("sgl", "SGL"), ("dif", "diferença")):
+        for chave, rotulo in (("src", tr("SRC")), ("sgl", "SGL"), ("dif", tr("diferença"))):
             self._escrever(chave, rotulo, "–", "–")
 
     def _encaixar(self):
@@ -1118,36 +1119,36 @@ class MiniMedidor(QFrame):
     def _menu(self, pos):
         m = QMenu(self)
         atual = self.motor.src
-        for rot, valor in (("SIRGAS 2000 / UTM – fuso automático", "utm"),
-                           ("SRC da camada", "camada")):
+        for rot, valor in ((tr("SIRGAS 2000 / UTM – fuso automático"), "utm"),
+                           (tr("SRC da camada"), "camada")):
             a = m.addAction(rot)
             a.setCheckable(True)
             a.setChecked(atual == valor)
             a.triggered.connect(lambda _=False, v=valor: setattr(self.motor, "src", v))
-        outro = m.addAction("Escolher outro SRC…" if atual in ("utm", "camada")
-                            else "Outro SRC: %s…" % atual)
+        outro = m.addAction(tr("Escolher outro SRC…") if atual in ("utm", "camada")
+                            else tr("Outro SRC: %s…") % atual)
         outro.setCheckable(True)
         outro.setChecked(atual not in ("utm", "camada"))
         outro.triggered.connect(self._escolher_src)
         m.addSeparator()
-        mz = m.addMenu("Altitude (z) para o SGL")
-        info = mz.addAction("Ordem: Z da geometria → camada de vértices → média da feição → "
-                            "altitude fixa → 0")
+        mz = m.addMenu(tr("Altitude (z) para o SGL"))
+        info = mz.addAction(tr("Ordem: Z da geometria → camada de vértices → média da feição → "
+                               "altitude fixa → 0"))
         info.setEnabled(False)
         cv = self.motor.camada_vertices()
-        av = mz.addAction("Buscar z na camada de vértices: %s" % cv.name() if cv is not None
-                          else "Buscar z na camada de vértices…")
+        av = mz.addAction(tr("Buscar z na camada de vértices: %s") % cv.name() if cv is not None
+                          else tr("Buscar z na camada de vértices…"))
         av.setCheckable(True)
         av.setChecked(cv is not None)
         av.triggered.connect(self._escolher_vertices)
         zf = self.motor.z_fixo
-        af = mz.addAction(("Altitude fixa: %s m" % fmt(zf, 2)) if zf is not None else "Altitude fixa…")
+        af = mz.addAction((tr("Altitude fixa: %s m") % fmt(zf, 2)) if zf is not None else tr("Altitude fixa…"))
         af.setCheckable(True)
         af.setChecked(zf is not None)
         af.triggered.connect(self._escolher_fixo)
         m.addSeparator()
-        m.addAction("Copiar valores", self._copiar)
-        m.addAction("Fechar", self.hide)
+        m.addAction(tr("Copiar valores"), self._copiar)
+        m.addAction(tr("Fechar"), self.hide)
         m.exec(pos)
 
     def _escolher_vertices(self, marcado):
@@ -1157,9 +1158,9 @@ class MiniMedidor(QFrame):
         dlg = QDialog(self.iface.mainWindow())
         dlg.setWindowTitle(NOME)
         lay = QVBoxLayout(dlg)
-        lay.addWidget(QLabel("Camada de vértices (pontos) com o z – campo <b>z</b> ou Z da "
-                             "geometria (vale o campo).<br>Cada vértice do polígono usa o z do "
-                             "ponto coincidente (até %s cm)." % fmt(TOL_M * 100, 0)))
+        lay.addWidget(QLabel(tr("Camada de vértices (pontos) com o z – campo <b>z</b> ou Z da "
+                                "geometria (vale o campo).<br>Cada vértice do polígono usa o z do "
+                                "ponto coincidente (até %s cm).") % fmt(TOL_M * 100, 0)))
         cb = QgsMapLayerComboBox()
         cb.setFilters(FILTRO_CAMADA_PONTO)
         atual = self.motor.camada_vertices()
@@ -1184,8 +1185,8 @@ class MiniMedidor(QFrame):
         atual = self.motor.z_fixo
         valor, ok = QInputDialog.getDouble(
             self.iface.mainWindow(), NOME,
-            "Altitude usada quando NENHUM vértice da feição tem z (m).\nSe alguns tiverem, "
-            "os que faltam usam a média deles:", atual if atual is not None else 0.0,
+            tr("Altitude usada quando NENHUM vértice da feição tem z (m).\nSe alguns tiverem, "
+               "os que faltam usam a média deles:"), atual if atual is not None else 0.0,
             -500.0, 9000.0, 2)
         if ok:
             self.motor.z_fixo = valor
@@ -1206,13 +1207,13 @@ class MiniMedidor(QFrame):
         r = self.ultimo
         if not r.get("camada") or r.get("erro") or "src" not in r:
             return
-        qual = ("%d selecionada(s)" % r["n"]) if r.get("selecao") else ("camada inteira (%d)" % r["n"])
+        qual = (tr("%d selecionada(s)") % r["n"]) if r.get("selecao") else (tr("camada inteira (%d)") % r["n"])
         linhas = ["%s – %s" % (r["camada"], qual)]
         for rot, (a, p) in ((r["rotulo_src"], r["src"]), ("SGL", r["sgl"])):
             area = ("%s ha; " % fmt(a, 4)) if r["poligono"] else ""
             linhas.append("%s: %s%s km" % (rot, area, fmt(p, 3)))
         QApplication.clipboard().setText("\n".join(linhas))
-        self.iface.messageBar().pushInfo(NOME, "Valores copiados.")
+        self.iface.messageBar().pushInfo(NOME, tr("Valores copiados."))
 
     def encerrar(self):
         self.motor.encerrar()
@@ -1237,10 +1238,10 @@ class PainelMedidas:
         global _PAINEL
         mw = self.iface.mainWindow()
         self.acao = QAction(QIcon(ICONE), NOME, mw)
-        self.acao.setToolTip("Área (ha) e perímetro (km) em tempo real – SRC escolhido x SGL")
+        self.acao.setToolTip(tr("Área (ha) e perímetro (km) em tempo real – SRC escolhido x SGL"))
         self.acao.setCheckable(True)
         self.acao.triggered.connect(self.alternar)
-        self.menu = QMenu("Ferramentas úteis", mw)
+        self.menu = QMenu(tr("Ferramentas úteis"), mw)
         self.menu.addAction(self.acao)
         self.iface.addPluginToMenu(MENU_PLUGIN, self.menu.menuAction())
         _PAINEL = self
@@ -1280,7 +1281,7 @@ class MedidasAoVivo(FerramentaInterativa):
         return NOME
 
     def group(self):
-        return "3. Ferramentas úteis"
+        return tr("3. Ferramentas úteis")
 
     def groupId(self):
         return "ferramentas_uteis"
@@ -1293,22 +1294,22 @@ class MedidasAoVivo(FerramentaInterativa):
             os.path.join(PASTA_PLUGIN, "docs", "images", "icon.png")).toString()
         return (
             f'<p><img src="{url_logo}" width="96" height="96"></p>'
-            "<p>Caixinha flutuante sobre o mapa com área (ha) e perímetro (km) em tempo real: "
-            "SRC escolhido x SGL (como o SIGEF) e a diferença. Escolhe sozinha o que medir: com "
-            "uma camada em edição, as feições criadas ou alteradas nessa edição; sem edição, o "
-            "total da camada ativa; com seleção, a seleção.</p>"
-            "<p>Altitude de cada vértice para o SGL: Z da geometria → camada de vértices (vale a "
-            "coluna z; ponto coincidente até 1 cm) → média da feição → altitude fixa → 0. Um "
-            "aviso único por sessão lista as camadas sem z, com opção de preencher ou ignorar. "
-            "Nada é salvo automaticamente.</p>"
-            "<p>Arraste para mover; clique direito para escolher o SRC, a camada de vértices, "
-            "copiar ou fechar. Também em Complementos › Restaure › Ferramentas úteis.</p>"
-            "<p>Elaborado por Dra. Ranieli dos Anjos de Souza</p>"
-            "<p>Contato para treinamento: restaurear@gmail.com</p>"
-            '<p><a href="https://wa.me/5569993512657">Fale conosco</a></p>'
+            "<p>" + tr("Caixinha flutuante sobre o mapa com área (ha) e perímetro (km) em tempo real: "
+                       "SRC escolhido x SGL (como o SIGEF) e a diferença. Escolhe sozinha o que medir: com "
+                       "uma camada em edição, as feições criadas ou alteradas nessa edição; sem edição, o "
+                       "total da camada ativa; com seleção, a seleção.") + "</p>"
+            "<p>" + tr("Altitude de cada vértice para o SGL: Z da geometria → camada de vértices (vale a "
+                       "coluna z; ponto coincidente até 1 cm) → média da feição → altitude fixa → 0. Um "
+                       "aviso único por sessão lista as camadas sem z, com opção de preencher ou ignorar. "
+                       "Nada é salvo automaticamente.") + "</p>"
+            "<p>" + tr("Arraste para mover; clique direito para escolher o SRC, a camada de vértices, "
+                       "copiar ou fechar. Também em Complementos › Restaure › Ferramentas úteis.") + "</p>"
+            "<p>" + tr("Elaborado por Dra. Ranieli dos Anjos de Souza") + "</p>"
+            "<p>" + tr("Contato para treinamento: restaurear@gmail.com") + "</p>"
+            '<p><a href="https://wa.me/5569993512657">' + tr("Fale conosco") + "</a></p>"
         )
 
-    MENSAGEM_SEM_INTERFACE = "O painel de medidas ao vivo só abre com a interface do QGIS."
+    MENSAGEM_SEM_INTERFACE = tr("O painel de medidas ao vivo só abre com a interface do QGIS.")
 
     def alvo(self):
         return _PAINEL.abrir if _PAINEL is not None else None

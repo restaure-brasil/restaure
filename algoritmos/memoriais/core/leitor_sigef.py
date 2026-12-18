@@ -7,6 +7,7 @@ import re
 import sys
 
 from ... import PASTA_PLUGIN  # noqa: E402
+from ....traducao import tr  # noqa: E402
 
 _EXT = os.path.join(PASTA_PLUGIN, "ext_libs")
 if _EXT not in sys.path:
@@ -172,7 +173,7 @@ def ler(caminho):
         linhas.extend(linhas_pag)
 
     if not linhas:
-        raise ValueError("não encontrei a tabela de vértices (o PDF é um memorial do SIGEF?)")
+        raise ValueError(tr("não encontrei a tabela de vértices (o PDF é um memorial do SIGEF?)"))
 
     vertices, segmentos = [], []
     for ln in linhas:
@@ -189,9 +190,9 @@ def ler(caminho):
         prox = vertices[(k + 1) % len(vertices)]
         s["para"] = prox
         if s["para_cod"] != prox["codigo"]:
-            avisos.append(f"linha {k + 1}: o segmento vai para {s['para_cod']}, mas a linha seguinte é "
-                          f"{prox['codigo']} (confira a leitura).")
+            avisos.append(tr("linha {}: o segmento vai para {}, mas a linha seguinte é "
+                             "{} (confira a leitura).").format(k + 1, s["para_cod"], prox["codigo"]))
     if not any(s["conf"] for s in segmentos):
-        avisos.append("nenhuma confrontação lida.")
+        avisos.append(tr("nenhuma confrontação lida."))
     return {"imovel": imovel, "vertices": vertices, "segmentos": segmentos, "avisos": avisos,
             "arquivo": os.path.basename(caminho)}

@@ -18,6 +18,7 @@ from . import extrator
 from .versao import versao
 from .core import memorial as mem
 from .core import documento
+from ...traducao import tr
 
 CHAVE = "restaure_memorial_planta/"
 
@@ -57,20 +58,20 @@ PREF_CAMPO = {
 
 
 CAMPOS_MANUAIS = [  # chave, rótulo, salvar?
-    ("denominacao", "Denominação", False),
-    ("proprietario", "Proprietário(a)", False),
-    ("cpf_cnpj", "CPF/CNPJ", False),
-    ("matricula", "Matrícula do imóvel", False),
-    ("cns", "Cartório de Registro de Imóveis (CNS)", False),
-    ("sncr", "Código INCRA/SNCR", False),
-    ("municipio", "Município/UF", False),
-    ("natureza", "Natureza da área", False),
-    ("data", "Data", False),
-    ("rt", "Responsável técnico(a)", True),
-    ("formacao", "Formação", True),
-    ("conselho", "Conselho profissional", True),
-    ("credenciamento", "Cód. credenciado(a) INCRA", True),
-    ("art", "Documento de RT (ART/TRT)", True),
+    ("denominacao", tr("Denominação"), False),
+    ("proprietario", tr("Proprietário(a)"), False),
+    ("cpf_cnpj", tr("CPF/CNPJ"), False),
+    ("matricula", tr("Matrícula do imóvel"), False),
+    ("cns", tr("Cartório de Registro de Imóveis (CNS)"), False),
+    ("sncr", tr("Código INCRA/SNCR"), False),
+    ("municipio", tr("Município/UF"), False),
+    ("natureza", tr("Natureza da área"), False),
+    ("data", tr("Data"), False),
+    ("rt", tr("Responsável técnico(a)"), True),
+    ("formacao", tr("Formação"), True),
+    ("conselho", tr("Conselho profissional"), True),
+    ("credenciamento", tr("Cód. credenciado(a) INCRA"), True),
+    ("art", tr("Documento de RT (ART/TRT)"), True),
 ]
 
 
@@ -78,7 +79,7 @@ class Dialogo(QDialog):
     def __init__(self, iface, parent=None):
         super().__init__(parent)
         self.iface = iface
-        self.setWindowTitle(f"Restaure – Memorial e Planta  (Restaure {versao()})")
+        self.setWindowTitle(tr("Restaure – Memorial e Planta  (Restaure {})").format(versao()))
         self.resize(640, 780)
         s = QSettings()
         lay = QVBoxLayout(self)
@@ -88,12 +89,12 @@ class Dialogo(QDialog):
         # ================================================== aba 1: camadas e opções
         w1 = QWidget()
         l1 = QVBoxLayout(w1)
-        gb = QGroupBox("Camadas")
+        gb = QGroupBox(tr("Camadas"))
         fl = QFormLayout(gb)
-        bt_arq = QPushButton("Carregar camadas de um arquivo (opcional)…")
-        bt_arq.setToolTip("Para quando as camadas ainda não estão no projeto: escolha um GeoPackage "
-                          "(ex.: o banco do SIGEF/GeoRural) ou Shapefile e o plugin adiciona todas as "
-                          "camadas dele ao projeto e já seleciona parcela, vértice e limite abaixo.")
+        bt_arq = QPushButton(tr("Carregar camadas de um arquivo (opcional)…"))
+        bt_arq.setToolTip(tr("Para quando as camadas ainda não estão no projeto: escolha um GeoPackage "
+                             "(ex.: o banco do SIGEF/GeoRural) ou Shapefile e o plugin adiciona todas as "
+                             "camadas dele ao projeto e já seleciona parcela, vértice e limite abaixo."))
         bt_arq.clicked.connect(self.abrir_arquivo)
         fl.addRow(bt_arq)
 
@@ -106,22 +107,22 @@ class Dialogo(QDialog):
         self.cb_parc = QgsMapLayerComboBox()
         self.cb_parc.setFilters(_filtro("PolygonLayer"))
         self.f_lote = campo()
-        fl.addRow("Parcela / lote (polígono):", self.cb_parc)
-        fl.addRow("   Coluna do lote*:", self.f_lote)
+        fl.addRow(tr("Parcela / lote (polígono):"), self.cb_parc)
+        fl.addRow(tr("   Coluna do lote*:"), self.f_lote)
 
         self.cb_vert = QgsMapLayerComboBox()
         self.cb_vert.setFilters(_filtro("PointLayer"))
         self.f_cod, self.f_alt = campo(), campo(True)
-        fl.addRow("Vértices / pontos:", self.cb_vert)
-        fl.addRow("   Código do vértice*:", self.f_cod)
-        fl.addRow("   Altitude (vazio = Z da geometria):", self.f_alt)
+        fl.addRow(tr("Vértices / pontos:"), self.cb_vert)
+        fl.addRow(tr("   Código do vértice*:"), self.f_cod)
+        fl.addRow(tr("   Altitude (vazio = Z da geometria):"), self.f_alt)
 
         self.cb_lim = QgsMapLayerComboBox()
         self.cb_lim.setFilters(_filtro("LineLayer"))
         self.cb_lim.setAllowEmptyLayer(True)
         self.f_conf = campo()
-        fl.addRow("Limites (linha):", self.cb_lim)
-        fl.addRow("   Confrontante*:", self.f_conf)
+        fl.addRow(tr("Limites (linha):"), self.cb_lim)
+        fl.addRow(tr("   Confrontante*:"), self.f_conf)
         l1.addWidget(gb)
 
         self.cb_parc.layerChanged.connect(lambda lyr: self._liga(lyr, [(self.f_lote, "lote")]))
@@ -129,46 +130,46 @@ class Dialogo(QDialog):
             lyr, [(self.f_cod, "cod"), (self.f_alt, "alt")]))
         self.cb_lim.layerChanged.connect(lambda lyr: self._liga(lyr, [(self.f_conf, "conf")]))
 
-        go = QGroupBox("O que gerar")
+        go = QGroupBox(tr("O que gerar"))
         fo = QFormLayout(go)
         h = QHBoxLayout()
-        self.rb_sel = QRadioButton("Lotes selecionados")
-        self.rb_todos = QRadioButton("Todos os lotes da camada")
+        self.rb_sel = QRadioButton(tr("Lotes selecionados"))
+        self.rb_todos = QRadioButton(tr("Todos os lotes da camada"))
         self.rb_sel.setChecked(True)
         h.addWidget(self.rb_sel)
         h.addWidget(self.rb_todos)
         fo.addRow(h)
         self.cb_modo = QComboBox()
-        self.cb_modo.addItem("SIGEF – geodésicas, azimute geodésico, área/distância no SGL", "sigef")
-        self.cb_modo.addItem("UTM – coordenadas e cálculos no plano de projeção", "utm")
-        fo.addRow("Padrão de cálculo:", self.cb_modo)
+        self.cb_modo.addItem(tr("SIGEF – geodésicas, azimute geodésico, área/distância no SGL"), "sigef")
+        self.cb_modo.addItem(tr("UTM – coordenadas e cálculos no plano de projeção"), "utm")
+        fo.addRow(tr("Padrão de cálculo:"), self.cb_modo)
         self.cb_inicio = QComboBox()
-        self.cb_inicio.addItem("Vértice mais ao norte (sentido horário)", "norte")
-        self.cb_inicio.addItem("Primeiro vértice da geometria (sentido horário)", "primeiro")
-        fo.addRow("Início da descrição:", self.cb_inicio)
+        self.cb_inicio.addItem(tr("Vértice mais ao norte (sentido horário)"), "norte")
+        self.cb_inicio.addItem(tr("Primeiro vértice da geometria (sentido horário)"), "primeiro")
+        fo.addRow(tr("Início da descrição:"), self.cb_inicio)
         self.sp_tol = QDoubleSpinBox()
         self.sp_tol.setDecimals(2)
         self.sp_tol.setRange(0.01, 50)
         self.sp_tol.setSuffix(" m")
         self.sp_tol.setValue(float(s.value(CHAVE + "tol", 0.5)))
-        self.sp_tol.setToolTip("Distância máxima para casar o polígono com vértices e limites.")
-        fo.addRow("Tolerância:", self.sp_tol)
+        self.sp_tol.setToolTip(tr("Distância máxima para casar o polígono com vértices e limites."))
+        fo.addRow(tr("Tolerância:"), self.sp_tol)
         self.cb_formato = QComboBox()
-        self.cb_formato.addItem("Automático (pelo nº de vértices)", "auto")
+        self.cb_formato.addItem(tr("Automático (pelo nº de vértices)"), "auto")
         for f_ in ("A4", "A3", "A2", "A1", "A0"):
             self.cb_formato.addItem(f_, f_)
-        self.cb_formato.setToolTip("Imóveis com muitos vértices precisam de folha maior para os códigos "
-                                   "caberem. No Word, A2/A1/A0 entram reduzidos; o PDF sai no tamanho real.")
-        fo.addRow("Formato da planta:", self.cb_formato)
-        self.ck_pdf = QCheckBox("Gerar também a planta em PDF")
+        self.cb_formato.setToolTip(tr("Imóveis com muitos vértices precisam de folha maior para os códigos "
+                                      "caberem. No Word, A2/A1/A0 entram reduzidos; o PDF sai no tamanho real."))
+        fo.addRow(tr("Formato da planta:"), self.cb_formato)
+        self.ck_pdf = QCheckBox(tr("Gerar também a planta em PDF"))
         self.ck_pdf.setChecked(str(s.value(CHAVE + "pdf", "true")).lower() in ("true", "1"))
         fo.addRow(self.ck_pdf)
         l1.addWidget(go)
 
         self.fw_logo = QgsFileWidget()
-        self.fw_logo.setFilter("Imagens (*.png *.jpg *.jpeg *.bmp *.gif *.svg)")
+        self.fw_logo.setFilter(tr("Imagens") + " (*.png *.jpg *.jpeg *.bmp *.gif *.svg)")
         self.fw_logo.setFilePath(s.value(CHAVE + "logo", ""))
-        self.fw_logo.setToolTip("Opcional. Sai no cabeçalho da planta e no topo do memorial.")
+        self.fw_logo.setToolTip(tr("Opcional. Sai no cabeçalho da planta e no topo do memorial."))
         self.fw_saida = QgsFileWidget()
         try:
             modo_pasta = QgsFileWidget.StorageMode.GetDirectory
@@ -177,23 +178,23 @@ class Dialogo(QDialog):
         self.fw_saida.setStorageMode(modo_pasta)
         self.fw_saida.setFilePath(s.value(CHAVE + "pasta", os.path.expanduser("~")))
         fs = QFormLayout()
-        fs.addRow("Logo (opcional):", self.fw_logo)
-        fs.addRow("Pasta de saída:", self.fw_saida)
+        fs.addRow(tr("Logo (opcional):"), self.fw_logo)
+        fs.addRow(tr("Pasta de saída:"), self.fw_saida)
         l1.addLayout(fs)
         l1.addStretch(1)
-        abas.addTab(w1, "Camadas e opções")
+        abas.addTab(w1, tr("Camadas e opções"))
 
         # ================================================== aba 2: imóvel e RT
         w2 = QWidget()
         l2 = QVBoxLayout(w2)
-        aviso = QLabel("Campos cinza já vêm da camada de parcelas (lotes selecionados) e não precisam ser "
-                       "preenchidos. Preencha só os campos brancos, se quiser; o que ficar vazio sai em branco "
-                       "no Word. Os dados do responsável técnico ficam salvos para a próxima vez.")
+        aviso = QLabel(tr("Campos cinza já vêm da camada de parcelas (lotes selecionados) e não precisam ser "
+                          "preenchidos. Preencha só os campos brancos, se quiser; o que ficar vazio sai em branco "
+                          "no Word. Os dados do responsável técnico ficam salvos para a próxima vez."))
         aviso.setWordWrap(True)
         l2.addWidget(aviso)
-        gi = QGroupBox("Imóvel")
+        gi = QGroupBox(tr("Imóvel"))
         fi = QFormLayout(gi)
-        gr = QGroupBox("Responsável técnico")
+        gr = QGroupBox(tr("Responsável técnico"))
         fr = QFormLayout(gr)
         self.manuais = {}
         self._digitado = {}
@@ -223,10 +224,10 @@ class Dialogo(QDialog):
         l2.addWidget(gi)
         l2.addWidget(gr)
         l2.addStretch(1)
-        abas.addTab(w2, "Imóvel e responsável técnico")
+        abas.addTab(w2, tr("Imóvel e responsável técnico"))
 
         # ================================================== rodapé
-        self.ck_abrir = QCheckBox("Abrir o resultado ao terminar")
+        self.ck_abrir = QCheckBox(tr("Abrir o resultado ao terminar"))
         self.ck_abrir.setChecked(True)
         lay.addWidget(self.ck_abrir)
         self.barra = QProgressBar()
@@ -235,14 +236,14 @@ class Dialogo(QDialog):
         self.log = QPlainTextEdit()
         self.log.setReadOnly(True)
         self.log.setMaximumHeight(150)
-        self.log.setPlaceholderText("Avisos e resultado aparecem aqui.")
+        self.log.setPlaceholderText(tr("Avisos e resultado aparecem aqui."))
         lay.addWidget(self.log)
         hb = QHBoxLayout()
         hb.addStretch(1)
-        self.bt_gerar = QPushButton("Gerar Word")
+        self.bt_gerar = QPushButton(tr("Gerar Word"))
         self.bt_gerar.setDefault(True)
         self.bt_gerar.clicked.connect(self.gerar)
-        bt_fechar = QPushButton("Fechar")
+        bt_fechar = QPushButton(tr("Fechar"))
         bt_fechar.clicked.connect(self.close)
         hb.addWidget(self.bt_gerar)
         hb.addWidget(bt_fechar)
@@ -290,11 +291,12 @@ class Dialogo(QDialog):
             completo = bool(feats) and all(valores)
             if completo:
                 unicos = set(valores)
-                txt = valores[0] if len(unicos) == 1 else f"(da camada – coluna {coluna}, varia por lote)"
-                self._mostra(ed, txt, False, f"Lido da camada, coluna '{coluna}'.")
+                txt = valores[0] if len(unicos) == 1 else \
+                    tr("(da camada – coluna {}, varia por lote)").format(coluna)
+                self._mostra(ed, txt, False, tr("Lido da camada, coluna '{}'.").format(coluna))
             else:
-                dica = ("Vazio em parte dos lotes na coluna '%s': o que digitar vale só para eles." % coluna) \
-                    if coluna and any(valores) else "Não há essa informação na camada: digite se quiser."
+                dica = tr("Vazio em parte dos lotes na coluna '{}': o que digitar vale só para eles.").format(
+                    coluna) if coluna and any(valores) else tr("Não há essa informação na camada: digite se quiser.")
                 self._mostra(ed, self._digitado.get(chave, ""), True, dica)
 
     @staticmethod
@@ -385,8 +387,8 @@ class Dialogo(QDialog):
 
     def abrir_arquivo(self):
         caminho, _ = QFileDialog.getOpenFileName(
-            self, "Abrir arquivo com as camadas", QSettings().value(CHAVE + "ult_arq", ""),
-            "Dados vetoriais (*.gpkg *.shp *.kml *.kmz *.geojson *.sqlite);;Todos (*.*)")
+            self, tr("Abrir arquivo com as camadas"), QSettings().value(CHAVE + "ult_arq", ""),
+            tr("Dados vetoriais") + " (*.gpkg *.shp *.kml *.kmz *.geojson *.sqlite);;" + tr("Todos") + " (*.*)")
         if not caminho:
             return
         QSettings().setValue(CHAVE + "ult_arq", os.path.dirname(caminho))
@@ -410,7 +412,7 @@ class Dialogo(QDialog):
             if camada.isValid():
                 novas.append(camada)
         if not novas:
-            QMessageBox.warning(self, "Memorial e Planta", "Não encontrei camadas vetoriais nesse arquivo.")
+            QMessageBox.warning(self, tr("Memorial e Planta"), tr("Não encontrei camadas vetoriais nesse arquivo."))
             return
         prj = QgsProject.instance()
         grupo = prj.layerTreeRoot().insertGroup(0, base)
@@ -418,33 +420,33 @@ class Dialogo(QDialog):
             prj.addMapLayer(camada, False)
             grupo.addLayer(camada)
         self.auto_camadas(novas)
-        self.log.appendPlainText(f"Carregadas {len(novas)} camada(s) de {os.path.basename(caminho)}.")
+        self.log.appendPlainText(tr("Carregadas {} camada(s) de {}.").format(len(novas), os.path.basename(caminho)))
 
     # ------------------------------------------------------------------ gerar
     def gerar(self):
         lp, lv, ll = self.cb_parc.currentLayer(), self.cb_vert.currentLayer(), self.cb_lim.currentLayer()
         erros = []
         if lp is None:
-            erros.append("Escolha a camada de parcelas/lotes.")
+            erros.append(tr("Escolha a camada de parcelas/lotes."))
         elif not self.f_lote.currentField():
-            erros.append("A camada de parcelas precisa da coluna do lote.")
+            erros.append(tr("A camada de parcelas precisa da coluna do lote."))
         if lv is None:
-            erros.append("Escolha a camada de vértices/pontos.")
+            erros.append(tr("Escolha a camada de vértices/pontos."))
         elif not self.f_cod.currentField():
-            erros.append("A camada de vértices precisa da coluna com o código do vértice.")
+            erros.append(tr("A camada de vértices precisa da coluna com o código do vértice."))
         if ll is not None and not self.f_conf.currentField():
-            erros.append("A camada de limites precisa da coluna confrontante.")
+            erros.append(tr("A camada de limites precisa da coluna confrontante."))
         pasta = self.fw_saida.filePath()
         if not pasta or not os.path.isdir(pasta):
-            erros.append("Escolha uma pasta de saída que exista.")
+            erros.append(tr("Escolha uma pasta de saída que exista."))
         if lp is not None and self.rb_sel.isChecked() and lp.selectedFeatureCount() == 0:
-            erros.append("Nenhum lote selecionado. Selecione no mapa ou marque 'Todos os lotes da camada'.")
+            erros.append(tr("Nenhum lote selecionado. Selecione no mapa ou marque 'Todos os lotes da camada'."))
         if erros:
-            QMessageBox.warning(self, "Memorial e Planta", "\n".join(erros))
+            QMessageBox.warning(self, tr("Memorial e Planta"), "\n".join(erros))
             return
         if ll is None:
-            self.log.appendPlainText("Sem camada de limites: os confrontantes vêm dos lotes vizinhos "
-                                     "ou ficam em branco.")
+            self.log.appendPlainText(tr("Sem camada de limites: os confrontantes vêm dos lotes vizinhos "
+                                        "ou ficam em branco."))
 
         s = QSettings()
         s.setValue(CHAVE + "tol", self.sp_tol.value())
@@ -461,7 +463,7 @@ class Dialogo(QDialog):
         if caminho_logo:
             logo = documento.carregar_logo(caminho_logo)
             if logo is None:
-                self.log.appendPlainText("⚠ Não consegui abrir a imagem do logo; gerando sem logo.")
+                self.log.appendPlainText(tr("⚠ Não consegui abrir a imagem do logo; gerando sem logo."))
 
         cfg = {"lyr_parc": lp, "campo_lote": self.f_lote.currentField(),
                "lyr_vert": lv, "campo_cod": self.f_cod.currentField(),
@@ -481,7 +483,7 @@ class Dialogo(QDialog):
         gerados = []
         try:
             avisos = []
-            self.log.appendPlainText("Lendo camadas…")
+            self.log.appendPlainText(tr("Lendo camadas…"))
             QApplication.processEvents()
             lotes = extrator.extrair(cfg, avisos)
             self.barra.setMaximum(max(len(lotes), 1))
@@ -494,27 +496,29 @@ class Dialogo(QDialog):
                     documento.gerar_docx(dados, destino, logo=logo, formato=fmt)
                     gerados.append(destino)
                     self.log.appendPlainText(
-                        f"✔ {lote['lote']}: {dados['area_ha']:.4f} ha, {len(dados['ordem'])} vértices"
-                        + (", %d partes" % len(dados["partes"]) if len(dados["partes"]) > 1 else "") + " → "
-                        f"{os.path.basename(destino)}")
+                        tr("✔ {}: {:.4f} ha, {} vértices").format(lote["lote"], dados["area_ha"], len(dados["ordem"]))
+                        + (tr(", {} partes").format(len(dados["partes"])) if len(dados["partes"]) > 1 else "")
+                        + " → " + os.path.basename(destino))
                     if self.ck_pdf.isChecked():
                         pdf = os.path.join(pasta, f"Planta - {nome}.pdf")
                         try:
                             documento.gerar_pdf_planta(dados, pdf, logo=logo, formato=fmt)
-                            self.log.appendPlainText(f"   PDF da planta → {os.path.basename(pdf)}")
+                            self.log.appendPlainText(tr("   PDF da planta → {}").format(os.path.basename(pdf)))
                         except Exception as e:
-                            avisos.append(f"{lote['lote']}: o Word foi gerado, mas o PDF da planta não – {e}")
+                            avisos.append(tr("{}: o Word foi gerado, mas o PDF da planta não – {}").format(
+                                lote["lote"], e))
                 except PermissionError:
-                    avisos.append(f"{lote['lote']}: não consegui gravar (o Word está aberto com esse arquivo?).")
+                    avisos.append(tr("{}: não consegui gravar (o Word está aberto com esse arquivo?).").format(
+                        lote["lote"]))
                 except Exception as e:
-                    avisos.append(f"{lote['lote']}: erro – {e}")
+                    avisos.append(tr("{}: erro – {}").format(lote["lote"], e))
                 self.barra.setValue(i)
                 QApplication.processEvents()
             for a in avisos:
                 self.log.appendPlainText("⚠ " + a)
-            self.log.appendPlainText(f"Concluído: {len(gerados)} arquivo(s) em {pasta}.")
+            self.log.appendPlainText(tr("Concluído: {} arquivo(s) em {}.").format(len(gerados), pasta))
         except Exception:
-            self.log.appendPlainText("Erro:\n" + traceback.format_exc())
+            self.log.appendPlainText(tr("Erro:") + "\n" + traceback.format_exc())
         finally:
             QApplication.restoreOverrideCursor()
             self.bt_gerar.setEnabled(True)

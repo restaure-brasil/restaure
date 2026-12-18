@@ -8,6 +8,9 @@ from qgis.core import (QgsCategorizedSymbolRenderer, QgsFillSymbol, QgsLineSymbo
                        QgsSingleSymbolRenderer, QgsTextBufferSettings,
                        QgsTextFormat, QgsVectorLayerSimpleLabeling)
 
+from ...compat import DICA_FONTE_SEM_SERIFA
+from ...traducao import tr
+
 
 # paleta própria do Restaure para os limites
 PALETA = ["#1b7f5c", "#b5651d", "#2e86ab", "#8e44ad", "#c0392b", "#d4a017",
@@ -44,6 +47,7 @@ def _rotulo(cam, expr, tamanho=9, cor="#1e3d2f", contorno="white", buffer=1.0,
         s.dist = 1.2
     fmt = QgsTextFormat()
     fonte = QFont("Arial", int(tamanho))
+    fonte.setStyleHint(DICA_FONTE_SEM_SERIFA)
     fonte.setBold(True)
     fmt.setFont(fonte)
     fmt.setSize(float(tamanho))
@@ -62,9 +66,9 @@ COR_VERTICE = "#f2b705"
 
 # tipo do vértice pelo código do SIGEF (XXXX-M-0000): marco, ponto, virtual
 TIPOS_VERTICE = [
-    ("M", "Marco (M)", "square", "#f2b705", "3.0"),
-    ("P", "Ponto (P)", "circle", "#2e86ab", "2.2"),
-    ("V", "Virtual (V)", "circle", "#ecf0f1", "2.0"),
+    ("M", tr("Marco (M)"), "square", "#f2b705", "3.0"),
+    ("P", tr("Ponto (P)"), "circle", "#2e86ab", "2.2"),
+    ("V", tr("Virtual (V)"), "circle", "#ecf0f1", "2.0"),
 ]
 
 
@@ -88,7 +92,7 @@ def vertices(cam, campo="vertice"):
             alerta = _marcador("#e00000", "3.6", "white", "0.6")
             alerta.symbolLayer(0).setRenderingPass(2)
             raiz.appendChild(QgsRuleBasedRenderer.Rule(
-                alerta, 0, 0, "\"conflito\" = 'sim'", "Conflito de coordenadas"))
+                alerta, 0, 0, "\"conflito\" = 'sim'", tr("Conflito de coordenadas")))
             sem_conflito = "coalesce(\"conflito\", '') <> 'sim' AND "
         if tem_tipo:
             for letra, nome, forma, cor, tamanho in TIPOS_VERTICE:
@@ -99,7 +103,7 @@ def vertices(cam, campo="vertice"):
                     sym, 0, 0,
                     "{}upper(trim(\"tipo_verti\")) = '{}'".format(sem_conflito, letra), nome))
         raiz.appendChild(QgsRuleBasedRenderer.Rule(
-            _marcador("#95a5a6", "2.0"), 0, 0, "", "Outros", "", True))
+            _marcador("#95a5a6", "2.0"), 0, 0, "", tr("Outros"), "", True))
         rend = QgsRuleBasedRenderer(raiz)
         rend.setUsingSymbolLevels(True)
         cam.setRenderer(rend)
@@ -132,7 +136,7 @@ def limites(cam, expr_rotulo, campo_tipo=None):
         cats = []
         for v in sorted(valores):
             cats.append(QgsRendererCategory(v, _linha(CORES_TIPO.get(v, "#7f8c8d")),
-                                            v or "Sem tipo"))
+                                            v or tr("Sem tipo")))
         cam.setRenderer(QgsCategorizedSymbolRenderer(
             'upper(trim("{}"))'.format(campo_tipo), cats))
     else:
@@ -148,8 +152,8 @@ def limites_confrontacao(cam):
     a_definir = QgsLineSymbol.createSimple({"width": "0.7", "width_unit": "MM",
                                             "line_style": "dash"})
     a_definir.setColor(QColor("#e67e22"))
-    cats = [QgsRendererCategory("definido", definido, "Com confrontante"),
-            QgsRendererCategory("a definir", a_definir, "Limite a definir")]
+    cats = [QgsRendererCategory("definido", definido, tr("Com confrontante")),
+            QgsRendererCategory("a definir", a_definir, tr("Limite a definir"))]
     cam.setRenderer(QgsCategorizedSymbolRenderer("situacao", cats))
     _rotulo(cam, '"confrontante"', 8, cor="#0b4f75", escala=ESCALA_LIMITES)
 
@@ -165,10 +169,10 @@ def parcelas(cam, expr_rotulo):
 # ---------- parcelas coloridas por status ----------
 # (trecho normalizado do valor, ex.: TITULACAO, EM TITULACAO, APROVACAO_FISCAL, ANALISE_FISCAL, nome, cor, significado)
 STATUS_PARCELA = [
-    ("TITULA", "EM TITULAÇÃO", "#f39c12", "posse com geo aprovado"),
-    ("REGISTRAD", "REGISTRADA", "#2e86ab", "área com geo registrado na matrícula"),
-    ("CERTIFICAD", "CERTIFICADA", "#27ae60", "área titulada com geo aprovado"),
-    ("FISCAL", "ANALISE_FISCAL", "#e74c3c", "em fiscalização"),
+    ("TITULA", "EM TITULAÇÃO", "#f39c12", tr("posse com geo aprovado")),
+    ("REGISTRAD", "REGISTRADA", "#2e86ab", tr("área com geo registrado na matrícula")),
+    ("CERTIFICAD", "CERTIFICADA", "#27ae60", tr("área titulada com geo aprovado")),
+    ("FISCAL", "ANALISE_FISCAL", "#e74c3c", tr("em fiscalização")),
 ]
 ALFA_STATUS = 100   # 0-255: preenchimento meio transparente
 COR_STATUS_OUTRO = "#95a5a6"
@@ -240,7 +244,7 @@ def parcelas_por_status(cam, expr_rotulo):
                                             "{} - {}".format(v.upper(), desc)))
         else:
             cats.append(QgsRendererCategory(v, _poligono_status(COR_STATUS_OUTRO), v))
-    cats.append(QgsRendererCategory("", _poligono_status(COR_STATUS_OUTRO), "Sem status"))
+    cats.append(QgsRendererCategory("", _poligono_status(COR_STATUS_OUTRO), tr("Sem status")))
     cam.setRenderer(QgsCategorizedSymbolRenderer(campo, cats))
     _rotulo(cam, expr_rotulo, 10, "#1e3d2f", "white", 1.2)
     return True

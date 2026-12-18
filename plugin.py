@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 from qgis.core import QgsApplication
 from .provider import RestaureProvider
+from . import traducao
 
 
 class RestaurePlugin:
@@ -39,3 +40,4 @@ class RestaurePlugin:
             self.painel = None
         if self.provider:
             QgsApplication.processingRegistry().removeProvider(self.provider)
+        traducao.remover()
