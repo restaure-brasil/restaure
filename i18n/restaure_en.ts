@@ -163,7 +163,7 @@
       <location filename="../algoritmos/medidas_ao_vivo.py" line="1308" />
       <location filename="../algoritmos/memoriais/__init__.py" line="96" />
       <location filename="../algoritmos/nascentes.py" line="69" />
-      <location filename="../algoritmos/ods_sigef.py" line="1806" />
+      <location filename="../algoritmos/ods_sigef.py" line="1875" />
       <source>Contato para treinamento: restaurear@gmail.com</source>
       <translation>Training contact: restaurear@gmail.com</translation>
     </message>
@@ -173,7 +173,7 @@
       <location filename="../algoritmos/medidas_ao_vivo.py" line="1309" />
       <location filename="../algoritmos/memoriais/__init__.py" line="97" />
       <location filename="../algoritmos/nascentes.py" line="70" />
-      <location filename="../algoritmos/ods_sigef.py" line="1807" />
+      <location filename="../algoritmos/ods_sigef.py" line="1876" />
       <source>Fale conosco</source>
       <translation>Contact us</translation>
     </message>
@@ -423,7 +423,7 @@
       <location filename="../algoritmos/geoportal_sigef/__init__.py" line="87" />
       <location filename="../algoritmos/memoriais/__init__.py" line="113" />
       <location filename="../algoritmos/memoriais/__init__.py" line="149" />
-      <location filename="../algoritmos/ods_sigef.py" line="1777" />
+      <location filename="../algoritmos/ods_sigef.py" line="1846" />
       <source>1. Georreferenciamento</source>
       <translation>1. Georeferencing</translation>
     </message>
@@ -2164,7 +2164,7 @@ If some do, the missing ones use their average:</translation>
     <message>
       <location filename="../algoritmos/ods_sigef.py" line="139" />
       <location filename="../algoritmos/ods_sigef.py" line="140" />
-      <location filename="../algoritmos/ods_sigef.py" line="1416" />
+      <location filename="../algoritmos/ods_sigef.py" line="1485" />
       <source>ou</source>
       <translation>or</translation>
     </message>
@@ -2350,78 +2350,108 @@ If some do, the missing ones use their average:</translation>
       <translation>On Linux, the macro requires Python support in LibreOffice 7.2 or newer. On Debian/Ubuntu install the packages libreoffice-script-provider-python and python3-scriptforge (on versions that ship it separately); on Fedora, libreoffice-pyuno. Then close LibreOffice and try again.</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="1409" />
+      <location filename="../algoritmos/ods_sigef.py" line="1333" />
+      <source>O LibreOffice instalado não consegue rodar a macro do ODS Pro. Está faltando:</source>
+      <translation>The installed LibreOffice cannot run the ODS Pro macro. Missing:</translation>
+    </message>
+    <message>
+      <location filename="../algoritmos/ods_sigef.py" line="1335" />
+      <source>suporte a macros Python no LibreOffice</source>
+      <translation>Python macro support in LibreOffice</translation>
+    </message>
+    <message>
+      <location filename="../algoritmos/ods_sigef.py" line="1337" />
+      <source>o módulo ScriptForge para Python (LibreOffice 7.2 ou mais novo)</source>
+      <translation>the ScriptForge module for Python (LibreOffice 7.2 or newer)</translation>
+    </message>
+    <message>
+      <location filename="../algoritmos/ods_sigef.py" line="1340" />
+      <source>Para instalar, rode no terminal:</source>
+      <translation>To install it, run in a terminal:</translation>
+    </message>
+    <message>
+      <location filename="../algoritmos/ods_sigef.py" line="1344" />
+      <source>Atualize o LibreOffice para a versão 7.2 ou mais nova.</source>
+      <translation>Update LibreOffice to version 7.2 or newer.</translation>
+    </message>
+    <message>
+      <location filename="../algoritmos/ods_sigef.py" line="1346" />
+      <source>Depois feche todas as janelas do LibreOffice e rode o ODS Pro de novo.</source>
+      <translation>Then close all LibreOffice windows and run ODS Pro again.</translation>
+    </message>
+    <message>
+      <location filename="../algoritmos/ods_sigef.py" line="1478" />
       <source>{}: limite LA6 (id {}) sem polígono vizinho no lado até ({}, {}) para conferir o confrontante "{}"</source>
       <translation>{}: LA6 boundary (id {}) has no neighboring polygon on the side to ({}, {}) to check the adjoining owner "{}"</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="1418" />
+      <location filename="../algoritmos/ods_sigef.py" line="1487" />
       <source>{}: limite LA6 (id {}): confrontante "{}" NÃO corresponde ao polígono vizinho (esperado: {})</source>
       <translation>{}: LA6 boundary (id {}): adjoining owner "{}" does NOT match the neighboring polygon (expected: {})</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="1453" />
-      <location filename="../algoritmos/ods_sigef.py" line="1559" />
+      <location filename="../algoritmos/ods_sigef.py" line="1522" />
+      <location filename="../algoritmos/ods_sigef.py" line="1628" />
       <source>A parcela não possui polígono para gerar a planilha.</source>
       <translation>The parcel has no polygon to generate the spreadsheet.</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="1473" />
+      <location filename="../algoritmos/ods_sigef.py" line="1542" />
       <source>Parte {}, ponto ({}, {})</source>
       <translation>Part {}, point ({}, {})</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="1478" />
+      <location filename="../algoritmos/ods_sigef.py" line="1547" />
       <source>{}: falta o VÉRTICE (ponto) na camada vértice</source>
       <translation>{}: VERTEX (point) missing in the vertex layer</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="1486" />
+      <location filename="../algoritmos/ods_sigef.py" line="1555" />
       <source>{}: código de vértice "{}" REPETIDO na mesma aba (já usado no ponto {})</source>
       <translation>{}: vertex code "{}" REPEATED in the same sheet (already used at point {})</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="1499" />
+      <location filename="../algoritmos/ods_sigef.py" line="1568" />
       <source>{}: falta o LIMITE em SENTIDO HORÁRIO no lado até ({}, {}) (só existe a linha em sentido contrário, limite id {})</source>
       <translation>{}: CLOCKWISE BOUNDARY missing on the side to ({}, {}) (only the line in the opposite direction exists, boundary id {})</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="1507" />
+      <location filename="../algoritmos/ods_sigef.py" line="1576" />
       <source>{}: falta o LIMITE em SENTIDO HORÁRIO no lado até ({}, {})</source>
       <translation>{}: CLOCKWISE BOUNDARY missing on the side to ({}, {})</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="1528" />
+      <location filename="../algoritmos/ods_sigef.py" line="1597" />
       <source>{}: confrontante "{}" repete a denominação da parcela sem mencionar "parte" (limite id {})</source>
       <translation>{}: adjoining owner "{}" repeats the parcel name without mentioning "parte" (boundary id {})</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="1536" />
+      <location filename="../algoritmos/ods_sigef.py" line="1605" />
       <source>{}: limite e parcela NÃO estão conectados no vértice (a linha de limite não possui nó neste ponto)</source>
       <translation>{}: boundary and parcel are NOT connected at the vertex (the boundary line has no node at this point)</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="1542" />
+      <location filename="../algoritmos/ods_sigef.py" line="1611" />
       <source>Parcela com pendência em vértice/limite/confrontante (ODS não gerada):</source>
       <translation>Parcel has pending issues in vertex/boundary/adjoining owner (ODS not generated):</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="1562" />
+      <location filename="../algoritmos/ods_sigef.py" line="1631" />
       <source>Partes (abas de perímetro): {}</source>
       <translation>Parts (perimeter sheets): {}</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="1576" />
+      <location filename="../algoritmos/ods_sigef.py" line="1645" />
       <source>Parte {} (aba {}): {} vértices | área relativa {:.6g}</source>
       <translation>Part {} (sheet {}): {} vertices | relative area {:.6g}</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="1645" />
+      <location filename="../algoritmos/ods_sigef.py" line="1714" />
       <source>Executando macro no LibreOffice...</source>
       <translation>Running macro in LibreOffice...</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="1690" />
+      <location filename="../algoritmos/ods_sigef.py" line="1759" />
       <source>Não foi possível remover o ODS de saída anterior:
 {}
 {}</source>
@@ -2430,221 +2460,221 @@ If some do, the missing ones use their average:</translation>
 {}</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="1710" />
+      <location filename="../algoritmos/ods_sigef.py" line="1779" />
       <source>O LibreOffice não criou a planilha temporária:
 {}</source>
       <translation>LibreOffice did not create the temporary spreadsheet:
 {}</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="1725" />
+      <location filename="../algoritmos/ods_sigef.py" line="1794" />
       <source>A planilha temporária foi criada, mas está vazia.</source>
       <translation>The temporary spreadsheet was created, but it is empty.</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="1732" />
+      <location filename="../algoritmos/ods_sigef.py" line="1801" />
       <source>Não foi possível criar o arquivo ODS definitivo:
 {}</source>
       <translation>Could not create the final ODS file:
 {}</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="1774" />
+      <location filename="../algoritmos/ods_sigef.py" line="1843" />
       <source>ODS PRO - Gerador de ODS do SIGEF</source>
       <translation>ODS PRO - SIGEF ODS Generator</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="1796" />
+      <location filename="../algoritmos/ods_sigef.py" line="1865" />
       <source>Gera planilhas ODS para o SIGEF, preenchidas automaticamente a partir das camadas parcela, vértice e limite. Aplicado em projetos com um ou poucos lotes, ou com centenas e milhares de lotes. Otimiza a etapa de processamento dos dados dos projetos de georreferenciamento de imóveis rurais.</source>
       <translation>Generates ODS spreadsheets for SIGEF, filled in automatically from the parcel, vertex and boundary layers. Suitable for projects with one or a few lots, or with hundreds and thousands of lots. Streamlines the data processing stage of rural property georeferencing projects.</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="1804" />
+      <location filename="../algoritmos/ods_sigef.py" line="1873" />
       <source>Elaborado por Dra. Ranieli dos Anjos de Souza, Dr. Valdir Moura, Maik Rodrigues, Márcio Guerra e Mychelle Novais</source>
       <translation>Developed by Dr. Ranieli dos Anjos de Souza, Dr. Valdir Moura, Maik Rodrigues, Márcio Guerra and Mychelle Novais</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="1814" />
+      <location filename="../algoritmos/ods_sigef.py" line="1883" />
       <source>Modo de geração</source>
       <translation>Generation mode</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="1816" />
+      <location filename="../algoritmos/ods_sigef.py" line="1885" />
       <source>Lote a lote (apenas a parcela selecionada)</source>
       <translation>Lot by lot (selected parcel only)</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="1817" />
+      <location filename="../algoritmos/ods_sigef.py" line="1886" />
       <source>Em lote (todas as parcelas, a partir da selecionada)</source>
       <translation>Batch (all parcels, starting from the selected one)</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="1826" />
+      <location filename="../algoritmos/ods_sigef.py" line="1895" />
       <source>Camada Parcela</source>
       <translation>Parcel layer</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="1835" />
+      <location filename="../algoritmos/ods_sigef.py" line="1904" />
       <source>Camada Vertice</source>
       <translation>Vertex layer</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="1844" />
+      <location filename="../algoritmos/ods_sigef.py" line="1913" />
       <source>Camada Limite</source>
       <translation>Boundary layer</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="1853" />
+      <location filename="../algoritmos/ods_sigef.py" line="1922" />
       <source>Casas decimais das coordenadas</source>
       <translation>Coordinate decimal places</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="1863" />
+      <location filename="../algoritmos/ods_sigef.py" line="1932" />
       <source>Casas decimais das precisões e altitude</source>
       <translation>Decimal places for precisions and altitude</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="1873" />
+      <location filename="../algoritmos/ods_sigef.py" line="1942" />
       <source>Código do técnico executante </source>
       <translation>Surveyor code </translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="1884" />
+      <location filename="../algoritmos/ods_sigef.py" line="1953" />
       <source>Verificar preenchimento de cota Z</source>
       <translation>Check that Z elevation is filled in</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="1892" />
+      <location filename="../algoritmos/ods_sigef.py" line="1961" />
       <source>Perímetro multiparte</source>
       <translation>Multipart perimeter</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="1900" />
+      <location filename="../algoritmos/ods_sigef.py" line="1969" />
       <source>Selecionar próxima parcela (apenas no modo lote a lote)</source>
       <translation>Select next parcel (lot-by-lot mode only)</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="1908" />
+      <location filename="../algoritmos/ods_sigef.py" line="1977" />
       <source>Validar projeto completo (apenas no modo lote a lote). Se desmarcado, valida apenas a parcela atual selecionada</source>
       <translation>Validate complete project (lot-by-lot mode only). If unchecked, only the currently selected parcel is validated</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="1919" />
+      <location filename="../algoritmos/ods_sigef.py" line="1988" />
       <source>Pasta de saída dos ODS</source>
       <translation>ODS output folder</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="1928" />
-      <location filename="../algoritmos/ods_sigef.py" line="2081" />
+      <location filename="../algoritmos/ods_sigef.py" line="1997" />
+      <location filename="../algoritmos/ods_sigef.py" line="2150" />
       <source>Informe a "Pasta de saída dos ODS".</source>
       <translation>Specify the "ODS output folder".</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="1962" />
+      <location filename="../algoritmos/ods_sigef.py" line="2031" />
       <source>Erro: Encontradas {} feição(ões) com geometria nula na camada {} (feições selecionadas na tabela de atributos). IDs: {}</source>
       <translation>Error: found {} feature(s) with null geometry in layer {} (features selected in the attribute table). IDs: {}</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="1977" />
-      <location filename="../algoritmos/ods_sigef.py" line="1989" />
+      <location filename="../algoritmos/ods_sigef.py" line="2046" />
+      <location filename="../algoritmos/ods_sigef.py" line="2058" />
       <source>Feição id {}: Cota Z não preenchida ou igual a zero!</source>
       <translation>Feature id {}: Z elevation not filled in or equal to zero!</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="1984" />
+      <location filename="../algoritmos/ods_sigef.py" line="2053" />
       <source>Feição id {}: Cota Z inválida!</source>
       <translation>Feature id {}: invalid Z elevation!</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="1993" />
+      <location filename="../algoritmos/ods_sigef.py" line="2062" />
       <source>Feição id {}: Cota Z ({}) fora dos limites permitidos (-10 a 3000 m)!</source>
       <translation>Feature id {}: Z elevation ({}) outside the allowed limits (-10 to 3000 m)!</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="1999" />
+      <location filename="../algoritmos/ods_sigef.py" line="2068" />
       <source>Problemas encontrados na Cota Z em {} feição(ões) da camada Vértice (feições selecionadas na tabela de atributos):
 {}</source>
       <translation>Z elevation problems found in {} feature(s) of the Vertex layer (features selected in the attribute table):
 {}</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="2023" />
+      <location filename="../algoritmos/ods_sigef.py" line="2092" />
       <source>Erro na feição limite {}: Ponto de coordenadas ({}, {}) da camada limite não possui correspondente na camada vértice!</source>
       <translation>Error in boundary feature {}: point at coordinates ({}, {}) in the boundary layer has no matching point in the vertex layer!</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="2067" />
+      <location filename="../algoritmos/ods_sigef.py" line="2136" />
       <source>A camada Vértice não pode estar vazia!</source>
       <translation>The Vertex layer cannot be empty!</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="2069" />
+      <location filename="../algoritmos/ods_sigef.py" line="2138" />
       <source>A camada Limite não pode estar vazia!</source>
       <translation>The Boundary layer cannot be empty!</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="2114" />
+      <location filename="../algoritmos/ods_sigef.py" line="2186" />
       <source>Selecione exatamente UMA parcela na camada '{}'!</source>
       <translation>Select exactly ONE parcel in layer '{}'!</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="2124" />
+      <location filename="../algoritmos/ods_sigef.py" line="2196" />
       <source>A parcela não possui polígono para gerar a planilha!</source>
       <translation>The parcel has no polygon to generate the spreadsheet!</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="2133" />
-      <location filename="../algoritmos/ods_sigef.py" line="2397" />
+      <location filename="../algoritmos/ods_sigef.py" line="2205" />
+      <location filename="../algoritmos/ods_sigef.py" line="2469" />
       <source>Partes do polígono: {} | Geometria válida: {}</source>
       <translation>Polygon parts: {} | Valid geometry: {}</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="2135" />
-      <location filename="../algoritmos/ods_sigef.py" line="2399" />
+      <location filename="../algoritmos/ods_sigef.py" line="2207" />
+      <location filename="../algoritmos/ods_sigef.py" line="2471" />
       <source>sim</source>
       <translation>yes</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="2136" />
-      <location filename="../algoritmos/ods_sigef.py" line="2400" />
+      <location filename="../algoritmos/ods_sigef.py" line="2208" />
+      <location filename="../algoritmos/ods_sigef.py" line="2472" />
       <source>NÃO (auto-intersecção/sobreposição ignorada)</source>
       <translation>NO (self-intersection/overlap ignored)</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="2151" />
-      <location filename="../algoritmos/ods_sigef.py" line="2413" />
+      <location filename="../algoritmos/ods_sigef.py" line="2223" />
+      <location filename="../algoritmos/ods_sigef.py" line="2485" />
       <source>Seleção por localização - vértices: {} | limites: {}</source>
       <translation>Selection by location - vertices: {} | boundaries: {}</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="2157" />
+      <location filename="../algoritmos/ods_sigef.py" line="2229" />
       <source>Nenhum vértice toca a parcela!</source>
       <translation>No vertex touches the parcel!</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="2159" />
+      <location filename="../algoritmos/ods_sigef.py" line="2231" />
       <source>Nenhum limite toca a parcela!</source>
       <translation>No boundary touches the parcel!</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="2205" />
+      <location filename="../algoritmos/ods_sigef.py" line="2277" />
       <source>Erro ao executar a macro do LibreOffice. Verifique se a versão do seu LibreOffice ou o seu SO estão atualizados! Detalhes: {}</source>
       <translation>Error running the LibreOffice macro. Check that your LibreOffice version and your OS are up to date! Details: {}</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="2211" />
+      <location filename="../algoritmos/ods_sigef.py" line="2283" />
       <source>O LibreOffice não gerou a planilha ODS esperada:
 {}</source>
       <translation>LibreOffice did not generate the expected ODS spreadsheet:
 {}</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="2222" />
+      <location filename="../algoritmos/ods_sigef.py" line="2294" />
       <source>Falha ao selecionar vértices/limites: {}</source>
       <translation>Failed to select vertices/boundaries: {}</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="2229" />
+      <location filename="../algoritmos/ods_sigef.py" line="2301" />
       <source>
 ODS gerada com sucesso!!
 {}
@@ -2659,117 +2689,117 @@ ODS generated successfully!!
 </translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="2248" />
+      <location filename="../algoritmos/ods_sigef.py" line="2320" />
       <source>{} vértices selecionados automaticamente por localização.</source>
       <translation>{} vertices automatically selected by location.</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="2258" />
+      <location filename="../algoritmos/ods_sigef.py" line="2330" />
       <source>{} limites selecionados automaticamente por localização.</source>
       <translation>{} boundaries automatically selected by location.</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="2294" />
+      <location filename="../algoritmos/ods_sigef.py" line="2366" />
       <source>Parcela atual não encontrada para selecionar a próxima.</source>
       <translation>Current parcel not found when selecting the next one.</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="2299" />
+      <location filename="../algoritmos/ods_sigef.py" line="2371" />
       <source>Você está na última parcela.</source>
       <translation>You are on the last parcel.</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="2306" />
+      <location filename="../algoritmos/ods_sigef.py" line="2378" />
       <source>Próxima parcela selecionada: '{}' (ID {}).</source>
       <translation>Next parcel selected: '{}' (ID {}).</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="2309" />
+      <location filename="../algoritmos/ods_sigef.py" line="2381" />
       <source>Não foi possível selecionar a próxima parcela: {}</source>
       <translation>Could not select the next parcel: {}</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="2323" />
+      <location filename="../algoritmos/ods_sigef.py" line="2395" />
       <source>O campo '{}' não existe na camada parcela.</source>
       <translation>Field '{}' does not exist in the parcel layer.</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="2331" />
+      <location filename="../algoritmos/ods_sigef.py" line="2403" />
       <source>Selecione exatamente UMA parcela na camada '{}'. Ela será o primeiro lote do processamento.</source>
       <translation>Select exactly ONE parcel in layer '{}'. It will be the first lot processed.</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="2337" />
+      <location filename="../algoritmos/ods_sigef.py" line="2409" />
       <source>Parcela inicial: {}</source>
       <translation>Starting parcel: {}</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="2354" />
+      <location filename="../algoritmos/ods_sigef.py" line="2426" />
       <source>Não foi possível localizar a parcela selecionada na sequência de denominação (campo '{}' vazio?).</source>
       <translation>Could not find the selected parcel in the name sequence (is field '{}' empty?).</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="2361" />
+      <location filename="../algoritmos/ods_sigef.py" line="2433" />
       <source>Parcelas no projeto: {}</source>
       <translation>Parcels in the project: {}</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="2362" />
+      <location filename="../algoritmos/ods_sigef.py" line="2434" />
       <source>Parcelas a processar: {}</source>
       <translation>Parcels to process: {}</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="2363" />
+      <location filename="../algoritmos/ods_sigef.py" line="2435" />
       <source>Pasta de saída: {}</source>
       <translation>Output folder: {}</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="2370" />
+      <location filename="../algoritmos/ods_sigef.py" line="2442" />
       <source>Processamento cancelado pelo usuário.</source>
       <translation>Processing canceled by the user.</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="2388" />
+      <location filename="../algoritmos/ods_sigef.py" line="2460" />
       <source>A parcela não possui polígono válido para leitura.</source>
       <translation>The parcel has no valid polygon to read.</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="2419" />
+      <location filename="../algoritmos/ods_sigef.py" line="2491" />
       <source>Nenhum vértice toca a parcela.</source>
       <translation>No vertex touches the parcel.</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="2422" />
+      <location filename="../algoritmos/ods_sigef.py" line="2494" />
       <source>Nenhum limite toca a parcela.</source>
       <translation>No boundary touches the parcel.</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="2442" />
+      <location filename="../algoritmos/ods_sigef.py" line="2514" />
       <source>ERRO: {}</source>
       <translation>ERROR: {}</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="2448" />
+      <location filename="../algoritmos/ods_sigef.py" line="2520" />
       <source>PROCESSAMENTO CONCLUÍDO</source>
       <translation>PROCESSING COMPLETE</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="2449" />
+      <location filename="../algoritmos/ods_sigef.py" line="2521" />
       <source>ODS gerados: {}</source>
       <translation>ODS files generated: {}</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="2450" />
+      <location filename="../algoritmos/ods_sigef.py" line="2522" />
       <source>Erros: {}</source>
       <translation>Errors: {}</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="2454" />
+      <location filename="../algoritmos/ods_sigef.py" line="2526" />
       <source>ERROS:</source>
       <translation>ERRORS:</translation>
     </message>
     <message>
-      <location filename="../algoritmos/ods_sigef.py" line="2459" />
+      <location filename="../algoritmos/ods_sigef.py" line="2531" />
       <source>Nenhuma planilha foi gerada. Primeiro erro:
 {}</source>
       <translation>No spreadsheet was generated. First error:

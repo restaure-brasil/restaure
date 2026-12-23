@@ -1278,6 +1278,75 @@ def dica_libreoffice():
                        "tente de novo.")
 
 
+def faltas_python_libreoffice(soffice):
+    """No Linux, o que falta para o LibreOffice `soffice` rodar a macro Python
+    (que usa o ScriptForge): lista com "python" e/ou "scriptforge".
+
+    Volta vazia quando está tudo certo ou quando não dá para saber com
+    segurança (Windows, macOS, Snap, Flatpak, instalação fora do padrão):
+    nesses casos o aviso só aparece se a planilha não for gerada."""
+    if platform.system() != "Linux":
+        return []
+    real = os.path.realpath(soffice)
+    if soffice.startswith("/snap/") or "/snap/" in real or "flatpak" in real:
+        return []  # pacotes que já trazem o Python do LibreOffice
+    programa = os.path.dirname(real)
+    if os.path.basename(programa) != "program":
+        return []  # não é o executável dentro da pasta do LibreOffice
+
+    faltas = []
+    if not os.path.isfile(os.path.join(programa, "pythonscript.py")):
+        faltas.append("python")
+
+    # O ScriptForge fica na pasta do LibreOffice (pacote oficial, Fedora) ou
+    # no Python do sistema (pacote python3-scriptforge do Debian/Ubuntu).
+    pastas = [programa]
+    for padrao in ("/usr/lib/python3/dist-packages",
+                   "/usr/lib*/python3*/site-packages",
+                   "/usr/lib*/python3*/dist-packages",
+                   "/usr/local/lib/python3*/dist-packages"):
+        pastas += glob.glob(padrao)
+    if not any(os.path.isfile(os.path.join(p, "scriptforge.py")) for p in pastas):
+        faltas.append("scriptforge")
+    return faltas
+
+
+def verificar_libreoffice():
+    """Interrompe antes de gerar qualquer planilha se o LibreOffice não
+    tiver o que a macro precisa, explicando como instalar."""
+    soffice = localizar_soffice()
+    faltas = faltas_python_libreoffice(soffice)
+    if not faltas:
+        return
+
+    oficial = os.path.realpath(soffice).startswith("/opt/")
+    if shutil.which("apt-get") and not oficial:
+        pacotes = {"python": "libreoffice-script-provider-python",
+                   "scriptforge": "python3-scriptforge"}
+        comando = "sudo apt install " + " ".join(pacotes[f] for f in faltas)
+    elif shutil.which("dnf") and not oficial:
+        pacotes = {"python": "libreoffice-pyuno", "scriptforge": "libreoffice-pyuno"}
+        comando = "sudo dnf install libreoffice-pyuno"
+    else:
+        pacotes, comando = {}, ""
+
+    linhas = [tr("O LibreOffice instalado não consegue rodar a macro do ODS Pro. Está faltando:")]
+    if "python" in faltas:
+        linhas.append("  • " + tr("suporte a macros Python no LibreOffice"))
+    if "scriptforge" in faltas:
+        linhas.append("  • " + tr("o módulo ScriptForge para Python (LibreOffice 7.2 ou mais novo)"))
+    if pacotes:
+        linhas.append("")
+        linhas.append(tr("Para instalar, rode no terminal:"))
+        linhas.append("    " + comando)
+    elif oficial:
+        linhas.append("")
+        linhas.append(tr("Atualize o LibreOffice para a versão 7.2 ou mais nova."))
+    linhas.append("")
+    linhas.append(tr("Depois feche todas as janelas do LibreOffice e rode o ODS Pro de novo."))
+    raise QgsProcessingException("\n".join(linhas) + ("" if pacotes or oficial else dica_libreoffice()))
+
+
 def ler_texto_macro(caminho):
     try:
         with open(caminho, 'r', encoding='utf-8') as arq:
@@ -2079,6 +2148,9 @@ class OdsProGenerator(QgsProcessingAlgorithm):
         pasta_saida = self.parameterAsString(parameters, self.OUTPUT_FOLDER, context)
         if not pasta_saida:
             raise QgsProcessingException(tr('Informe a "Pasta de saída dos ODS".'))
+
+        # Antes de qualquer parcela: o LibreOffice consegue rodar a macro?
+        verificar_libreoffice()
 
         if modo == self.MODO_EM_LOTE:
             return self.processar_em_lote(
