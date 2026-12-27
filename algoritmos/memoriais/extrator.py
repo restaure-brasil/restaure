@@ -7,6 +7,7 @@ from qgis.core import (QgsCoordinateReferenceSystem, QgsCoordinateTransform, Qgs
                        QgsGeometry, QgsPointXY, QgsSpatialIndex, QgsRectangle)
 
 from .core import geodesia as g
+from ...traducao import tr
 
 CRS_GEO = "EPSG:4674"  # SIRGAS 2000 geográficas
 
@@ -159,13 +160,13 @@ class _Cache:
         utm = QgsCoordinateReferenceSystem(f"EPSG:{epsg}")
         self.to_geo = QgsCoordinateTransform(utm, QgsCoordinateReferenceSystem(CRS_GEO), ctx)
 
-        def tr(lyr):
+        def transformar(lyr):
             return QgsCoordinateTransform(lyr.crs(), utm, ctx)
 
         # vértices
         self.v_idx, self.v_dados = QgsSpatialIndex(), {}
         lv = cfg["lyr_vert"]
-        t = tr(lv)
+        t = transformar(lv)
         for f in lv.getFeatures():
             gm = f.geometry()
             if gm is None or gm.isEmpty():
@@ -189,7 +190,7 @@ class _Cache:
         self.l_idx, self.l_dados = QgsSpatialIndex(), {}
         ll = cfg.get("lyr_lim")
         if ll is not None:
-            t = tr(ll)
+            t = transformar(ll)
             for f in ll.getFeatures():
                 gm = f.geometry()
                 if gm is None or gm.isEmpty():
@@ -209,7 +210,7 @@ class _Cache:
         # parcelas (para vizinhos)
         self.p_idx, self.p_dados = QgsSpatialIndex(), {}
         lp = cfg["lyr_parc"]
-        t = tr(lp)
+        t = transformar(lp)
         for f in lp.getFeatures():
             gm = f.geometry()
             if gm is None or gm.isEmpty():
@@ -322,7 +323,7 @@ def extrair(cfg, avisos):
     lp = cfg["lyr_parc"]
     feats = list(lp.getSelectedFeatures()) if cfg["selecionados"] else list(lp.getFeatures())
     if not feats:
-        avisos.append("Nenhum lote para processar (verifique a seleção).")
+        avisos.append(tr("Nenhum lote para processar (verifique a seleção)."))
         return []
 
     ctx = QgsProject.instance().transformContext()
@@ -335,7 +336,7 @@ def extrair(cfg, avisos):
         gm = f.geometry()
         rot = _txt(f[cfg["campo_lote"]]) or f"fid {f.id()}"
         if gm is None or gm.isEmpty():
-            avisos.append(f"{rot}: geometria vazia, ignorado.")
+            avisos.append(tr("{}: geometria vazia, ignorado.").format(rot))
             continue
         c = QgsGeometry(gm.centroid())
         c.transform(para_geo)
@@ -354,7 +355,8 @@ def extrair(cfg, avisos):
         # maior parte primeiro
         poligonos.sort(key=lambda pp: -QgsGeometry.fromPolygonXY(pp).area())
         if len(poligonos) > 1:
-            avisos.append(f"{rot}: polígono com {len(poligonos)} partes; cada parte é descrita separadamente.")
+            avisos.append(tr("{}: polígono com {} partes; cada parte é descrita separadamente.").format(
+                rot, len(poligonos)))
 
         partes, total_sem_cod, total_sem_conf, total_viz, sem_alt = [], 0, 0, 0, True
         # nomes que identificam este lote (qualquer coluna): uma linha de limite com um deles como
@@ -371,7 +373,8 @@ def extrair(cfg, avisos):
                 proprios.add(t_.lower())
         for parte in poligonos:
             if len(parte) > 1:
-                avisos.append(f"{rot}: parte com {len(parte) - 1} buraco(s); descrito só o perímetro externo.")
+                avisos.append(tr("{}: parte com {} buraco(s); descrito só o perímetro externo.").format(
+                    rot, len(parte) - 1))
             anel = list(parte[0])
             if len(anel) > 1 and anel[0] == anel[-1]:
                 anel = anel[:-1]
@@ -381,7 +384,7 @@ def extrair(cfg, avisos):
                     limpo.append(p)
             anel = limpo
             if len(anel) < 3:
-                avisos.append(f"{rot}: parte com menos de 3 vértices ignorada.")
+                avisos.append(tr("{}: parte com menos de 3 vértices ignorada.").format(rot))
                 continue
             vertices = []
             for p in anel:
@@ -411,17 +414,19 @@ def extrair(cfg, avisos):
                 confs[tuple(sorted((i, j)))] = nome
             partes.append({"vertices": vertices, "confrontantes": confs, "tipos_limite": tipos})
         if not partes:
-            avisos.append(f"{rot}: nenhuma parte válida, ignorado.")
+            avisos.append(tr("{}: nenhuma parte válida, ignorado.").format(rot))
             continue
         if total_sem_cod:
-            avisos.append(f"{rot}: {total_sem_cod} vértice(s) do polígono sem ponto correspondente na camada de "
-                          f"vértices (tolerância {tol} m); o código fica em branco.")
+            avisos.append(tr("{}: {} vértice(s) do polígono sem ponto correspondente na camada de "
+                             "vértices (tolerância {} m); o código fica em branco.").format(rot, total_sem_cod, tol))
         if sem_alt:
-            avisos.append(f"{rot}: sem altitude nos vértices; a altitude fica em branco.")
+            avisos.append(tr("{}: sem altitude nos vértices; a altitude fica em branco.").format(rot))
         if total_viz:
-            avisos.append(f"{rot}: {total_viz} trecho(s) sem confrontante na camada de limites; usado o lote vizinho.")
+            avisos.append(tr("{}: {} trecho(s) sem confrontante na camada de limites; usado o lote vizinho.").format(
+                rot, total_viz))
         if total_sem_conf:
-            avisos.append(f"{rot}: {total_sem_conf} trecho(s) sem confrontante; ficam em branco para preencher.")
+            avisos.append(tr("{}: {} trecho(s) sem confrontante; ficam em branco para preencher.").format(
+                rot, total_sem_conf))
 
         imovel = {k: valor_imovel(f, k, lp)[0] for k in CANDIDATOS_IMOVEL}
         mun, uf = imovel.pop("municipio"), imovel.pop("uf")

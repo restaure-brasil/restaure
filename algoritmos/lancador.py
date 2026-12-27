@@ -12,6 +12,7 @@ from qgis.PyQt.QtWidgets import QDialog
 from qgis.core import QgsProcessingAlgorithm
 
 from ..compat import OCULTO_NO_MODELADOR, SEM_THREAD
+from ..traducao import tr
 
 
 class Lancador(QDialog):
@@ -49,7 +50,7 @@ class Lancador(QDialog):
 class FerramentaInterativa(QgsProcessingAlgorithm):
     """Algoritmo sem parâmetros que só abre a ferramenta interativa."""
 
-    MENSAGEM_SEM_INTERFACE = "Esta ferramenta só abre com a interface do QGIS."
+    MENSAGEM_SEM_INTERFACE = tr("Esta ferramenta só abre com a interface do QGIS.")
 
     def alvo(self):
         """Função que abre a ferramenta, ou None sem interface."""

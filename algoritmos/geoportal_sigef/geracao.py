@@ -8,9 +8,10 @@ from qgis.core import (QgsCoordinateTransform, QgsDistanceArea, QgsFeature,
                        QgsVectorFileWriter, QgsVectorLayer)
 
 from ...compat import TIPO_DECIMAL as T_DBL, TIPO_TEXTO as T_STR
+from ...traducao import tr
 
-NOMES_CAMADA = {"vertice": "Vértices", "limite": "Limites (Geoportal)",
-                "parcela": "Parcelas (Geoportal)"}
+NOMES_CAMADA = {"vertice": tr("Vértices"), "limite": tr("Limites (Geoportal)"),
+                "parcela": tr("Parcelas (Geoportal)")}
 A_DEFINIR = "Limite a definir"
 NOMES_GPKG = {"vertice": "vertices", "limite": "limites", "parcela": "parcelas"}
 CAMPOS_NOME = ("nome_area", "denominacao", "nome", "denominaca")
@@ -241,7 +242,7 @@ def salvar_gpkg(camadas, caminho, log):
             nova = QgsVectorLayer("{}|layername={}".format(caminho, op.layerName), cam.name(), "ogr")
             salvas[tipo] = nova if nova.isValid() else cam
         else:
-            log("Não salvei '{}' no GeoPackage ({}); ficou como camada temporária."
+            log(tr("Não salvei '{}' no GeoPackage ({}); ficou como camada temporária.")
                 .format(cam.name(), res[1]), True)
             salvas[tipo] = cam
     return salvas
@@ -318,7 +319,7 @@ def _acao_sigef(cam):
             tipo = Qgis.AttributeActionType.OpenUrl
         except AttributeError:
             tipo = QgsAction.OpenUrl
-    acao = QgsAction(tipo, "Abrir no SIGEF",
+    acao = QgsAction(tipo, tr("Abrir no SIGEF"),
                      "https://sigef.incra.gov.br/geo/parcela/detalhe/[% \"{}\" %]/".format(campo))
     acao.setActionScopes({"Feature", "Canvas"})
     cam.actions().addAction(acao)

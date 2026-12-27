@@ -18,6 +18,14 @@ except ImportError:  # testes fora do QGIS
 from . import geodesia as g
 from .memorial import grupos_confrontacao
 
+try:
+    from ....traducao import tr
+    from ....compat import DICA_FONTE_SEM_SERIFA
+except (ImportError, ValueError):  # testes fora do QGIS
+    def tr(texto):
+        return texto
+    DICA_FONTE_SEM_SERIFA = getattr(QFont, "SansSerif")
+
 ESCALAS = [250, 500, 750, 1000, 1250, 1500, 2000, 2500, 3000, 4000, 5000, 6000, 7500, 10000,
            12500, 15000, 20000, 25000, 30000, 40000, 50000, 60000, 75000, 100000, 150000, 200000,
            250000, 500000]
@@ -99,6 +107,7 @@ def tipo_vertice(v):
 # ------------------------------------------------------------------ utilidades
 def _fonte(px, negrito=False, italico=False):
     f = QFont("Arial")
+    f.setStyleHint(DICA_FONTE_SEM_SERIFA)  # sem Arial (Linux): outra sem serifa
     f.setPixelSize(max(5, int(round(px))))
     f.setBold(negrito)
     f.setItalic(italico)
@@ -774,13 +783,13 @@ def pdf(dados, info, caminho, logo=None, formato="A4"):
         w.setCreator("Memoriais Restaure")
         p = QPainter()
         if not p.begin(w):
-            raise RuntimeError("não consegui abrir o arquivo para escrita (está aberto em outro programa?)")
+            raise RuntimeError(tr("não consegui abrir o arquivo para escrita (está aberto em outro programa?)"))
         pxcm = w.width() / pw
         escala = desenhar_pagina(p, pxcm, dados, info, logo, pw, ph)
         p.end()
         if os.path.exists(caminho) and os.path.getsize(caminho) > 0:
             return escala
-        erros.append("QPdfWriter não gravou o arquivo")
+        erros.append(tr("{} não gravou o arquivo").format("QPdfWriter"))
     except Exception as e:
         erros.append(f"QPdfWriter: {e}")
     try:
@@ -795,14 +804,14 @@ def pdf(dados, info, caminho, logo=None, formato="A4"):
                                      QMarginsF(10, 10, 10, 10), QPageLayout.Unit.Millimeter))
         p = QPainter()
         if not p.begin(pr):
-            raise RuntimeError("não consegui abrir o arquivo para escrita (está aberto em outro programa?)")
+            raise RuntimeError(tr("não consegui abrir o arquivo para escrita (está aberto em outro programa?)"))
         rect = pr.pageLayout().paintRectPixels(pr.resolution())
         pxcm = rect.width() / pw
         escala = desenhar_pagina(p, pxcm, dados, info, logo, pw, ph)
         p.end()
         if os.path.exists(caminho) and os.path.getsize(caminho) > 0:
             return escala
-        erros.append("QPrinter não gravou o arquivo")
+        erros.append(tr("{} não gravou o arquivo").format("QPrinter"))
     except Exception as e:
         erros.append(f"QPrinter: {e}")
     raise RuntimeError("; ".join(erros))

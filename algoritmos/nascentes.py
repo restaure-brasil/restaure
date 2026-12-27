@@ -17,10 +17,11 @@ from ..compat import (
     TIPO_DECIMAL, TIPO_INTEIRO, TIPO_TEXTO, WKB_PONTO, geometrias_iguais,
 )
 from . import PASTA_PLUGIN
+from ..traducao import tr
 
-MODOS = ["Toda ponta solta é nascente",
-         "Usar direção da linha (início = nascente)",
-         "Usar MDE/MDS (marca a ponta mais baixa de cada rede como possível foz)"]
+MODOS = [tr("Toda ponta solta é nascente"),
+         tr("Usar direção da linha (início = nascente)"),
+         tr("Usar MDE/MDS (marca a ponta mais baixa de cada rede como possível foz)")]
 
 
 class MostrarContagem(QgsProcessingLayerPostProcessorInterface):
@@ -46,10 +47,10 @@ class GerarNascentes(QgsProcessingAlgorithm):
         return "gerar_nascentes"
 
     def displayName(self):
-        return "Gerador de nascentes"
+        return tr("Gerador de nascentes")
 
     def group(self):
-        return "2. Regularização Ambiental"
+        return tr("2. Regularização Ambiental")
 
     def groupId(self):
         return "regularizacao_ambiental"
@@ -60,13 +61,13 @@ class GerarNascentes(QgsProcessingAlgorithm):
             os.path.join(PASTA_PLUGIN, "docs", "images", "icon.png")).toString()
         return (
             f'<p><img src="{url_logo}" width="96" height="96"></p>'
-            "<p>Gera nascentes automaticamente nas cabeceiras de drenagem, considerando "
-            "as pontas soltas da rede, o sentido de digitalização ou o MDE/MDS. Trata erros "
-            "comuns da base de hidrografia sem alterá-la e gera camadas para conferência "
-            "do resultado.</p>"
-            "<p>Elaborado por Dra. Ranieli dos Anjos de Souza e Dr. Valdir Moura</p>"
-            "<p>Contato para treinamento: restaurear@gmail.com</p>"
-            '<p><a href="https://wa.me/5569993512657">Fale conosco</a></p>'
+            "<p>" + tr("Gera nascentes automaticamente nas cabeceiras de drenagem, considerando "
+                       "as pontas soltas da rede, o sentido de digitalização ou o MDE/MDS. Trata erros "
+                       "comuns da base de hidrografia sem alterá-la e gera camadas para conferência "
+                       "do resultado.") + "</p>"
+            "<p>" + tr("Elaborado por Dra. Ranieli dos Anjos de Souza e Dr. Valdir Moura") + "</p>"
+            "<p>" + tr("Contato para treinamento: restaurear@gmail.com") + "</p>"
+            '<p><a href="https://wa.me/5569993512657">' + tr("Fale conosco") + "</a></p>"
         )
 
     def icon(self):
@@ -77,34 +78,34 @@ class GerarNascentes(QgsProcessingAlgorithm):
 
     def initAlgorithm(self, config=None):
         self.addParameter(QgsProcessingParameterFeatureSource(
-            "LINHAS", "Hidrografia (linhas)", [FONTE_LINHA]))
+            "LINHAS", tr("Hidrografia (linhas)"), [FONTE_LINHA]))
         self.addParameter(QgsProcessingParameterFeatureSource(
-            "POLIGONOS", "Lagos / represas (polígonos)",
+            "POLIGONOS", tr("Lagos / represas (polígonos)"),
             [FONTE_POLIGONO], optional=True))
         self.addParameter(QgsProcessingParameterFeatureSource(
-            "AREA", "Área de abrangência (polígonos)",
+            "AREA", tr("Área de abrangência (polígonos)"),
             [FONTE_POLIGONO], optional=True))
         self.addParameter(QgsProcessingParameterNumber(
-            "MARGEM", "Margem da área de abrangência (m) – inclui pontas em estradas e divisas",
+            "MARGEM", tr("Margem da área de abrangência (m) – inclui pontas em estradas e divisas"),
             NUMERO_DECIMAL, 20.0, minValue=0))
         self.addParameter(QgsProcessingParameterNumber(
-            "TOLERANCIA", "Tolerância de conexão (m)",
+            "TOLERANCIA", tr("Tolerância de conexão (m)"),
             NUMERO_DECIMAL, 1.0, minValue=0))
         self.addParameter(QgsProcessingParameterNumber(
-            "SUSPEITA", "Distância para suspeita de desconexão (m)",
+            "SUSPEITA", tr("Distância para suspeita de desconexão (m)"),
             NUMERO_DECIMAL, 20.0, minValue=0))
         self.addParameter(QgsProcessingParameterEnum(
-            "MODO", "Como tratar a foz", MODOS, defaultValue=0))
+            "MODO", tr("Como tratar a foz"), MODOS, defaultValue=0))
         self.addParameter(QgsProcessingParameterRasterLayer(
-            "MDE", "MDE ou MDS (só para o modo MDE/MDS)", optional=True))
+            "MDE", tr("MDE ou MDS (só para o modo MDE/MDS)"), optional=True))
         self.addParameter(QgsProcessingParameterCrs(
-            "CRS", "SRC métrico para os cálculos", "EPSG:31980"))
+            "CRS", tr("SRC métrico para os cálculos"), "EPSG:31980"))
         self.addParameter(QgsProcessingParameterFeatureSink(
-            "NASCENTES", "Nascentes", FONTE_PONTO))
+            "NASCENTES", tr("Nascentes"), FONTE_PONTO))
         self.addParameter(QgsProcessingParameterFeatureSink(
-            "SUSPEITOS", "Suspeitos de desconexão", FONTE_PONTO))
+            "SUSPEITOS", tr("Suspeitos de desconexão"), FONTE_PONTO))
         self.addParameter(QgsProcessingParameterFeatureSink(
-            "FOZES", "Possíveis fozes (para conferência)", FONTE_PONTO))
+            "FOZES", tr("Possíveis fozes (para conferência)"), FONTE_PONTO))
 
     def processAlgorithm(self, parameters, context, feedback):
         linhas = self.parameterAsSource(parameters, "LINHAS", context)
@@ -119,11 +120,11 @@ class GerarNascentes(QgsProcessingAlgorithm):
         tc = context.transformContext()
 
         if linhas is None:
-            raise QgsProcessingException("Camada de linhas inválida.")
+            raise QgsProcessingException(tr("Camada de linhas inválida."))
         if modo == 2 and mde is None:
-            raise QgsProcessingException("O modo MDE precisa de um raster de elevação.")
+            raise QgsProcessingException(tr("O modo MDE precisa de um raster de elevação."))
         if crs.isGeographic():
-            feedback.pushWarning("O SRC escolhido está em graus; as distâncias serão em graus.")
+            feedback.pushWarning(tr("O SRC escolhido está em graus; as distâncias serão em graus."))
 
         def em_metros(g, src):
             g = QgsGeometry(g)
@@ -173,7 +174,7 @@ class GerarNascentes(QgsProcessingAlgorithm):
             geoms = [em_metros(f.geometry(), src_area) for f in src_area.getFeatures()
                      if f.geometry() and not f.geometry().isEmpty()]
             if not geoms:
-                raise QgsProcessingException("A área de abrangência não tem polígonos.")
+                raise QgsProcessingException(tr("A área de abrangência não tem polígonos."))
             area = QgsGeometry.unaryUnion(geoms)
             if margem > 0:
                 # amplia a área para cobrir estradas e faixas entre parcelas
@@ -311,10 +312,10 @@ class GerarNascentes(QgsProcessingAlgorithm):
                     foz.add(livre_para_cand[L])
                 else:
                     foz_fora += 1
-            feedback.pushInfo(f"Redes com foz fora da área, em lago ou suspeita: {foz_fora}")
+            feedback.pushInfo(tr("Redes com foz fora da área, em lago ou suspeita: {}").format(foz_fora))
             if sem_cota:
-                feedback.pushWarning(f"{sem_cota} pontas sem valor no MDE (fora do raster ou sem dado). "
-                                     "Use um MDE que cubra toda a extensão dos rios.")
+                feedback.pushWarning(tr("{} pontas sem valor no MDE (fora do raster ou sem dado). "
+                                        "Use um MDE que cubra toda a extensão dos rios.").format(sem_cota))
 
         n = 0
         for k, (p, i, pos) in enumerate(candidatas):
@@ -331,12 +332,12 @@ class GerarNascentes(QgsProcessingAlgorithm):
             n += 1
         feedback.setProgress(100)
 
-        feedback.pushInfo(f"Partes de linha: {len(partes)} | duplicadas ignoradas: {duplicadas}")
-        feedback.pushInfo(f"Pares sobrepostos ignorados: {len(sobrepostas)}")
-        feedback.pushInfo(f"Pontas conectadas: {cont['conectadas']} | em lago: {cont['poligono']}"
-                          f" | fora da área: {cont['fora_area']}")
-        feedback.pushInfo(f"Possíveis fozes marcadas: {len(foz)} | suspeitas: {cont['suspeitas']}")
-        feedback.pushInfo(f"Nascentes criadas: {n}")
+        feedback.pushInfo(tr("Partes de linha: {} | duplicadas ignoradas: {}").format(len(partes), duplicadas))
+        feedback.pushInfo(tr("Pares sobrepostos ignorados: {}").format(len(sobrepostas)))
+        feedback.pushInfo(tr("Pontas conectadas: {} | em lago: {} | fora da área: {}").format(
+            cont['conectadas'], cont['poligono'], cont['fora_area']))
+        feedback.pushInfo(tr("Possíveis fozes marcadas: {} | suspeitas: {}").format(len(foz), cont['suspeitas']))
+        feedback.pushInfo(tr("Nascentes criadas: {}").format(n))
         for id_saida in (id_n, id_s, id_f):
             if id_saida and context.willLoadLayerOnCompletion(id_saida):
                 pp = MostrarContagem()

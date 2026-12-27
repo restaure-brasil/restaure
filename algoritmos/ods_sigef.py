@@ -51,7 +51,7 @@ import unicodedata
 from math import floor, isnan
 from pathlib import Path
 
-from qgis.PyQt.QtCore import QCoreApplication, QUrl
+from qgis.PyQt.QtCore import QUrl
 from qgis.PyQt.QtGui import QIcon
 from qgis.core import (
     NULL,
@@ -79,6 +79,7 @@ from ..compat import (
     LOG_INFO, NUMERO_INTEIRO, SEM_THREAD,
 )
 from . import PASTA_PLUGIN
+from ..traducao import tr
 
 
 # ============================================================
@@ -135,8 +136,8 @@ BANCOS_ACEITOS = {
     'geodatabase.gpkg': 'GeoDataBase',
     'georural.gpkg': 'GeoRural',
 }
-NOMES_BANCOS = ' ou '.join(BANCOS_ACEITOS.values())
-ARQUIVOS_BANCOS = ' ou '.join(
+NOMES_BANCOS = (' ' + tr('ou') + ' ').join(BANCOS_ACEITOS.values())
+ARQUIVOS_BANCOS = (' ' + tr('ou') + ' ').join(
     n.replace('geodatabase', 'GeoDataBase').replace('georural', 'GeoRural')
     for n in BANCOS_ACEITOS)
 
@@ -172,26 +173,26 @@ def erro_da_camada(layer, tabela):
     caminho, nome = origem_da_camada(layer)
 
     if caminho is None:
-        return ("Dado incompatível: a camada '{}' não vem de um banco {}. "
-                "Use a tabela '{}' do GeoPackage {}.".format(
+        return (tr("Dado incompatível: a camada '{}' não vem de um banco {}. "
+                   "Use a tabela '{}' do GeoPackage {}.").format(
                     nome_camada, NOMES_BANCOS, tabela, ARQUIVOS_BANCOS))
 
     banco = BANCOS_ACEITOS.get(os.path.basename(caminho).lower())
     if banco is None:
-        return ("Dado incompatível: a camada '{}' vem do arquivo '{}'. O ODS PRO "
-                "só funciona com os bancos {} ({}).".format(
+        return (tr("Dado incompatível: a camada '{}' vem do arquivo '{}'. O ODS PRO "
+                   "só funciona com os bancos {} ({}).").format(
                     nome_camada, os.path.basename(caminho),
                     NOMES_BANCOS, ARQUIVOS_BANCOS))
 
     if (nome or '').lower() != tabela:
-        return ("Dado incompatível: a camada '{}' é a tabela '{}' do {}, mas aqui "
-                "é preciso informar a tabela '{}'.".format(
+        return (tr("Dado incompatível: a camada '{}' é a tabela '{}' do {}, mas aqui "
+                   "é preciso informar a tabela '{}'.").format(
                     nome_camada, nome, banco, tabela))
 
     campos = {f.name().lower() for f in layer.fields()}
     faltando = [c for c in CAMPOS_GEODATABASE[tabela] if c not in campos]
     if faltando:
-        return ("Dado incompatível: a tabela '{}' do {} não tem os campos: {}.".format(
+        return (tr("Dado incompatível: a tabela '{}' do {} não tem os campos: {}.").format(
             tabela, banco, ', '.join(faltando)))
 
     return None
@@ -205,8 +206,8 @@ def erro_mistura_bancos(camadas):
         if caminho:
             caminhos.add(os.path.normcase(os.path.abspath(caminho)))
     if len(caminhos) > 1:
-        return ("Dado incompatível: parcela, vértice e limite devem vir do "
-                "mesmo banco ({}), mas foram informados arquivos diferentes."
+        return (tr("Dado incompatível: parcela, vértice e limite devem vir do "
+                   "mesmo banco ({}), mas foram informados arquivos diferentes.")
                 .format(NOMES_BANCOS))
     return None
 
@@ -451,11 +452,11 @@ def feicoes_por_localizacao(camada, geometria_parcela, crs_parcela):
     """Feições da camada que TOCAM a parcela (não altera a seleção da camada)."""
     if camada is None or not camada.isValid():
         raise QgsProcessingException(
-            "A camada informada para seleção por localização é inválida."
+            tr("A camada informada para seleção por localização é inválida.")
         )
 
     if geometria_parcela is None or geometria_parcela.isEmpty():
-        raise QgsProcessingException("A parcela possui geometria vazia.")
+        raise QgsProcessingException(tr("A parcela possui geometria vazia."))
 
     geom_alvo = geometria_no_crs_da_camada(
         geometria_parcela, crs_parcela, camada.crs()
@@ -624,7 +625,7 @@ def preparar_anel(anel):
 
     if len(pts) < 4:
         raise QgsProcessingException(
-            "Anel do polígono com menos de 3 vértices distintos."
+            tr("Anel do polígono com menos de 3 vértices distintos.")
         )
 
     aberto = pts[:-1]
@@ -695,15 +696,15 @@ def altitude_do_vertice(feat_v, codigo, cod_tecnico, dec_prec, fmt):
 
     motivo = None
     if z is None:
-        motivo = 'Z ausente ou inválido na tabela de atributos'
+        motivo = tr('Z ausente ou inválido na tabela de atributos')
     elif z == 0:
-        motivo = 'Z = 0 na tabela de atributos. Corrija manualmente'
+        motivo = tr('Z = 0 na tabela de atributos. Corrija manualmente')
     elif abs(z) < LIMITE_BAIXA_PRECISAO:
-        motivo = 'Z de baixa precisão (|Z| < {}): {}. Verifique manualmente'.format(
+        motivo = tr('Z de baixa precisão (|Z| < {}): {}. Verifique manualmente').format(
             LIMITE_BAIXA_PRECISAO, z
         )
     if motivo:
-        aviso_analista("Vértice '{}' (ID: {}): {}.".format(
+        aviso_analista(tr("Vértice '{}' (ID: {}): {}.").format(
             codigo, feat_v.id(), motivo))
 
     if z is None:
@@ -735,34 +736,34 @@ def validar_vertice(feat):
         valor = attr_float(feat, campo)
         if valor is None or not (0 <= valor <= 10):
             raise QgsProcessingException(
-                'Erro no vértice {} ({}): o valor de "{}" ({}) está fora do '
-                'intervalo (0 a 10) ou é nulo!'.format(id_feat, codigo, campo, valor)
+                tr('Erro no vértice {} ({}): o valor de "{}" ({}) está fora do '
+                   'intervalo (0 a 10) ou é nulo!').format(id_feat, codigo, campo, valor)
             )
 
     metodo = attr_texto(feat, 'metodo_pos')
     if metodo not in METODOS_POSICIONAMENTO:
         raise QgsProcessingException(
-            'Erro no vértice {} ({}): o "metodo_pos" ({}) é inválido! '
-            'Verifique a lista de métodos permitidos.'.format(id_feat, codigo, metodo)
+            tr('Erro no vértice {} ({}): o "metodo_pos" ({}) é inválido! '
+               'Verifique a lista de métodos permitidos.').format(id_feat, codigo, metodo)
         )
 
     tipo_verti = attr_texto(feat, 'tipo_verti')
     if tipo_verti not in ('M', 'P', 'V'):
         raise QgsProcessingException(
-            'Erro no vértice {} ({}): o "tipo_verti" ({}) é inválido! '
-            'Deve ser "M", "P" ou "V".'.format(id_feat, codigo, tipo_verti)
+            tr('Erro no vértice {} ({}): o "tipo_verti" ({}) é inválido! '
+               'Deve ser "M", "P" ou "V".').format(id_feat, codigo, tipo_verti)
         )
 
     if codigo == '':
         raise QgsProcessingException(
-            'Erro no vértice {}: o atributo "vertice" está vazio ou nulo!'
+            tr('Erro no vértice {}: o atributo "vertice" está vazio ou nulo!')
             .format(id_feat)
         )
 
     if len(codigo) < 7:
         raise QgsProcessingException(
-            'Erro no vértice {}: o "código do vértice" ("{}") deve ter ao '
-            'menos 7 caracteres!'.format(id_feat, codigo)
+            tr('Erro no vértice {}: o "código do vértice" ("{}") deve ter ao '
+               'menos 7 caracteres!').format(id_feat, codigo)
         )
 
 
@@ -772,30 +773,30 @@ def validar_limite(feat):
 
     if tipo not in TIPOS_LIMITE:
         raise QgsProcessingException(
-            'Erro na feição limite {}: o atributo "tipo" ({}) é inválido! '
-            'Verifique a lista de tipos permitidos.'.format(id_feat, tipo)
+            tr('Erro na feição limite {}: o atributo "tipo" ({}) é inválido! '
+               'Verifique a lista de tipos permitidos.').format(id_feat, tipo)
         )
 
     confrontan = attr_texto(feat, 'confrontan')
     if len(confrontan) < 3:
         raise QgsProcessingException(
-            'Erro na feição limite {}: o atributo "confrontan" ("{}") deve '
-            'ter ao menos 3 caracteres!'.format(id_feat, confrontan)
+            tr('Erro na feição limite {}: o atributo "confrontan" ("{}") deve '
+               'ter ao menos 3 caracteres!').format(id_feat, confrontan)
         )
 
 
 CAMPOS_OBRIGATORIOS_LIMITE = (
-    ('confrontan', 'Confrontante'),
-    ('tipo', 'Tipo de confrontante'),
+    ('confrontan', tr('Confrontante')),
+    ('tipo', tr('Tipo de confrontante')),
 )
 
 CAMPOS_OBRIGATORIOS_VERTICE = (
-    ('vertice', 'Vértice'),
+    ('vertice', tr('Vértice')),
     ('sigma_x', 'Sigma X'),
     ('sigma_y', 'Sigma Y'),
     ('sigma_z', 'Sigma Z'),
-    ('tipo_verti', 'Tipo de vértice'),
-    ('metodo_pos', 'Método de posicionamento'),
+    ('tipo_verti', tr('Tipo de vértice')),
+    ('metodo_pos', tr('Método de posicionamento')),
 )
 
 
@@ -816,7 +817,7 @@ def verificar_preenchimento(vertices, limites):
         ]
         if vazios:
             pendencias.append(
-                'camada limite, feição id {}: sem preenchimento em {}'.format(
+                tr('camada limite, feição id {}: sem preenchimento em {}').format(
                     feat.id(), ', '.join(vazios)
                 )
             )
@@ -830,7 +831,7 @@ def verificar_preenchimento(vertices, limites):
         if vazios:
             codigo = attr_texto(feat, 'vertice')
             pendencias.append(
-                'camada vertice, feição id {}{}: sem preenchimento em {}'.format(
+                tr('camada vertice, feição id {}{}: sem preenchimento em {}').format(
                     feat.id(),
                     ' ({})'.format(codigo) if codigo else '',
                     ', '.join(vazios)
@@ -839,8 +840,8 @@ def verificar_preenchimento(vertices, limites):
 
     if pendencias:
         raise QgsProcessingException(
-            'Atributos obrigatórios sem preenchimento (ODS não gerada):\n  - '
-            + '\n  - '.join(pendencias)
+            tr('Atributos obrigatórios sem preenchimento (ODS não gerada):')
+            + '\n  - ' + '\n  - '.join(pendencias)
         )
 
 
@@ -1060,8 +1061,8 @@ def montar_corpo_parte(numero, anel, idx_vertices, idx_limites,
 
         if feat_v is None:
             aviso_analista(
-                'Parte {}: ponto ({}, {}) sem vértice correspondente. '
-                'Campos do vértice deixados em branco.'.format(
+                tr('Parte {}: ponto ({}, {}) sem vértice correspondente. '
+                   'Campos do vértice deixados em branco.').format(
                     numero, pnt.y(), pnt.x()
                 )
             )
@@ -1071,8 +1072,8 @@ def montar_corpo_parte(numero, anel, idx_vertices, idx_limites,
 
         if feat_l is None:
             raise QgsProcessingException(
-                'Parte {}: falta o limite em sentido horário no lado ({}, {}) '
-                'para ({}, {}). ODS não gerada.'.format(
+                tr('Parte {}: falta o limite em sentido horário no lado ({}, {}) '
+                   'para ({}, {}). ODS não gerada.').format(
                     numero, pnt.y(), pnt.x(), pnt_seg.y(), pnt_seg.x()
                 )
             )
@@ -1150,8 +1151,8 @@ def inserir_tabelas(data, corpos):
 
         if not padrao.search(data):
             raise QgsProcessingException(
-                "O arquivo macro.py do plugin não possui o marcador "
-                "'#table_{}'.".format(numero)
+                tr("O arquivo macro.py do plugin não possui o marcador "
+                   "'#table_{}'.").format(numero)
             )
 
         corpo = corpos[numero]
@@ -1168,7 +1169,7 @@ def pasta_plugin_shp():
 
     if not os.path.isfile(os.path.join(pasta, 'macro.py')):
         raise QgsProcessingException(
-            "Não foi encontrado o arquivo macro.py do plugin em:\n{}".format(pasta)
+            tr("Não foi encontrado o arquivo macro.py do plugin em:\n{}").format(pasta)
         )
 
     return pasta
@@ -1186,8 +1187,12 @@ def localizar_modelo_ods(pasta_shp):
         return modelos[-1]
 
     raise QgsProcessingException(
-        "Modelo ODS do SIGEF não encontrado em:\n{}".format(pasta_shp)
+        tr("Modelo ODS do SIGEF não encontrado em:\n{}").format(pasta_shp)
     )
+
+
+# tempo máximo de espera pela planilha quando o LibreOffice já estava aberto
+ESPERA_LIBREOFFICE_S = 120
 
 
 def localizar_soffice():
@@ -1195,38 +1200,151 @@ def localizar_soffice():
     candidatos = []
 
     if sistema == "Windows":
+        # LibreOffice instalado em outra unidade: as variáveis apontam para lá
+        for var in ("ProgramW6432", "ProgramFiles", "ProgramFiles(x86)"):
+            base = os.environ.get(var)
+            if base:
+                candidatos.append(os.path.join(base, "LibreOffice", "program", "soffice.exe"))
         candidatos += [
             "C:/Program Files/LibreOffice/program/soffice.exe",
             "C:/Program Files (x86)/LibreOffice/program/soffice.exe",
         ]
     elif sistema == "Darwin":
-        candidatos.append("/Applications/LibreOffice.app/Contents/MacOS/soffice")
+        candidatos += [
+            "/Applications/LibreOffice.app/Contents/MacOS/soffice",
+            str(Path.home() / "Applications/LibreOffice.app/Contents/MacOS/soffice"),
+        ]
     else:
-        candidatos.append("/usr/bin/soffice")
+        # pacote da distribuição, pacote oficial (.deb/.rpm em /opt) e Snap
+        candidatos += ["/usr/bin/soffice", "/usr/bin/libreoffice", "/usr/local/bin/soffice"]
+        candidatos += sorted(glob.glob("/opt/libreoffice*/program/soffice"), reverse=True)
+        candidatos.append("/snap/bin/libreoffice")
 
-    encontrado = shutil.which("soffice")
-    if encontrado:
-        candidatos.append(encontrado)
+    for nome in ("soffice", "libreoffice"):
+        encontrado = shutil.which(nome)
+        if encontrado:
+            candidatos.append(encontrado)
 
     for caminho in candidatos:
         if os.path.isfile(caminho):
             return caminho
 
     raise QgsProcessingException(
-        "LibreOffice (soffice) não encontrado. Caminhos verificados:\n{}"
+        tr("LibreOffice (soffice) não encontrado. Caminhos verificados:\n{}")
         .format("\n".join(candidatos))
     )
 
 
-def pasta_macro_libreoffice():
+def pasta_macro_libreoffice(soffice=""):
+    """Pasta das macros Python do perfil do usuário do LibreOffice `soffice`."""
     sistema = platform.system()
     home = Path.home()
 
     if sistema == "Windows":
-        return home / "AppData/Roaming/LibreOffice/4/user/Scripts/python"
+        appdata = os.environ.get("APPDATA")
+        base = Path(appdata) if appdata else home / "AppData/Roaming"
+        return base / "LibreOffice/4/user/Scripts/python"
     if sistema == "Darwin":
         return home / "Library/Application Support/LibreOffice/4/user/Scripts/python"
-    return home / ".config/libreoffice/4/user/Scripts/python"
+    if "/snap/" in os.path.realpath(soffice) or soffice.startswith("/snap/"):
+        # o Snap guarda o perfil dentro da pasta do próprio pacote
+        return home / "snap/libreoffice/current/.config/libreoffice/4/user/Scripts/python"
+    config = os.environ.get("XDG_CONFIG_HOME") or str(home / ".config")
+    return Path(config) / "libreoffice/4/user/Scripts/python"
+
+
+def ambiente_libreoffice():
+    """Variáveis de ambiente para rodar o LibreOffice a partir do QGIS.
+
+    O QGIS (principalmente no Windows e no macOS) define PYTHONHOME/PYTHONPATH
+    para o Python dele; herdadas, elas quebram o Python do LibreOffice e a
+    macro não roda."""
+    env = dict(os.environ)
+    for var in ("PYTHONHOME", "PYTHONPATH", "PYTHONEXECUTABLE", "PYTHONSTARTUP"):
+        env.pop(var, None)
+    return env
+
+
+def dica_libreoffice():
+    """Causa provável quando a macro não gera a planilha, conforme o sistema."""
+    if platform.system() in ("Windows", "Darwin"):
+        return "\n\n" + tr("Feche todas as janelas do LibreOffice e tente de novo. "
+                           "A macro precisa do LibreOffice 7.2 ou mais novo.")
+    return "\n\n" + tr("No Linux, a macro precisa do suporte a Python do LibreOffice 7.2 "
+                       "ou mais novo. No Debian/Ubuntu instale os pacotes "
+                       "libreoffice-script-provider-python e python3-scriptforge "
+                       "(nas versões que o separam); "
+                       "no Fedora, libreoffice-pyuno. Depois feche o LibreOffice e "
+                       "tente de novo.")
+
+
+def faltas_python_libreoffice(soffice):
+    """No Linux, o que falta para o LibreOffice `soffice` rodar a macro Python
+    (que usa o ScriptForge): lista com "python" e/ou "scriptforge".
+
+    Volta vazia quando está tudo certo ou quando não dá para saber com
+    segurança (Windows, macOS, Snap, Flatpak, instalação fora do padrão):
+    nesses casos o aviso só aparece se a planilha não for gerada."""
+    if platform.system() != "Linux":
+        return []
+    real = os.path.realpath(soffice)
+    if soffice.startswith("/snap/") or "/snap/" in real or "flatpak" in real:
+        return []  # pacotes que já trazem o Python do LibreOffice
+    programa = os.path.dirname(real)
+    if os.path.basename(programa) != "program":
+        return []  # não é o executável dentro da pasta do LibreOffice
+
+    faltas = []
+    if not os.path.isfile(os.path.join(programa, "pythonscript.py")):
+        faltas.append("python")
+
+    # O ScriptForge fica na pasta do LibreOffice (pacote oficial, Fedora) ou
+    # no Python do sistema (pacote python3-scriptforge do Debian/Ubuntu).
+    pastas = [programa]
+    for padrao in ("/usr/lib/python3/dist-packages",
+                   "/usr/lib*/python3*/site-packages",
+                   "/usr/lib*/python3*/dist-packages",
+                   "/usr/local/lib/python3*/dist-packages"):
+        pastas += glob.glob(padrao)
+    if not any(os.path.isfile(os.path.join(p, "scriptforge.py")) for p in pastas):
+        faltas.append("scriptforge")
+    return faltas
+
+
+def verificar_libreoffice():
+    """Interrompe antes de gerar qualquer planilha se o LibreOffice não
+    tiver o que a macro precisa, explicando como instalar."""
+    soffice = localizar_soffice()
+    faltas = faltas_python_libreoffice(soffice)
+    if not faltas:
+        return
+
+    oficial = os.path.realpath(soffice).startswith("/opt/")
+    if shutil.which("apt-get") and not oficial:
+        pacotes = {"python": "libreoffice-script-provider-python",
+                   "scriptforge": "python3-scriptforge"}
+        comando = "sudo apt install " + " ".join(pacotes[f] for f in faltas)
+    elif shutil.which("dnf") and not oficial:
+        pacotes = {"python": "libreoffice-pyuno", "scriptforge": "libreoffice-pyuno"}
+        comando = "sudo dnf install libreoffice-pyuno"
+    else:
+        pacotes, comando = {}, ""
+
+    linhas = [tr("O LibreOffice instalado não consegue rodar a macro do ODS Pro. Está faltando:")]
+    if "python" in faltas:
+        linhas.append("  • " + tr("suporte a macros Python no LibreOffice"))
+    if "scriptforge" in faltas:
+        linhas.append("  • " + tr("o módulo ScriptForge para Python (LibreOffice 7.2 ou mais novo)"))
+    if pacotes:
+        linhas.append("")
+        linhas.append(tr("Para instalar, rode no terminal:"))
+        linhas.append("    " + comando)
+    elif oficial:
+        linhas.append("")
+        linhas.append(tr("Atualize o LibreOffice para a versão 7.2 ou mais nova."))
+    linhas.append("")
+    linhas.append(tr("Depois feche todas as janelas do LibreOffice e rode o ODS Pro de novo."))
+    raise QgsProcessingException("\n".join(linhas) + ("" if pacotes or oficial else dica_libreoffice()))
 
 
 def ler_texto_macro(caminho):
@@ -1357,17 +1475,17 @@ def _pendencia_la6(local, feat_l, numero, pnt, pnt_seg, candidatos):
 
     if not vizinhos:
         return (
-            '{}: limite LA6 (id {}) sem polígono vizinho no lado até ({}, {}) '
-            'para conferir o confrontante "{}"'.format(
+            tr('{}: limite LA6 (id {}) sem polígono vizinho no lado até ({}, {}) '
+               'para conferir o confrontante "{}"').format(
                 local, feat_l.id(), pnt_seg.y(), pnt_seg.x(), confrontan_txt
             )
         )
 
     if not any(confrontan_norm in nomes for nomes in vizinhos):
-        esperado = ' ou '.join(sorted(n for nomes in vizinhos for n in nomes))
+        esperado = (' ' + tr('ou') + ' ').join(sorted(n for nomes in vizinhos for n in nomes))
         return (
-            '{}: limite LA6 (id {}): confrontante "{}" NÃO corresponde ao '
-            'polígono vizinho (esperado: {})'.format(
+            tr('{}: limite LA6 (id {}): confrontante "{}" NÃO corresponde ao '
+               'polígono vizinho (esperado: {})').format(
                 local, feat_l.id(), confrontan_txt, esperado
             )
         )
@@ -1401,7 +1519,7 @@ def verificar_conexao_parcela(parcela, vertices, limites, vizinhas=None,
 
     if not partes:
         raise QgsProcessingException(
-            "A parcela não possui polígono para gerar a planilha."
+            tr("A parcela não possui polígono para gerar a planilha.")
         )
 
     idx_vertices = indexar_vertices(vertices)
@@ -1421,12 +1539,12 @@ def verificar_conexao_parcela(parcela, vertices, limites, vizinhas=None,
         for k in range(len(anel) - 1):
             pnt = anel[k]
             pnt_seg = anel[k + 1]
-            local = 'Parte {}, ponto ({}, {})'.format(numero, pnt.y(), pnt.x())
+            local = tr('Parte {}, ponto ({}, {})').format(numero, pnt.y(), pnt.x())
 
             feat_v = _vertice_estrito(idx_vertices, pnt)
             if feat_v is None:
                 pendencias.append(
-                    '{}: falta o VÉRTICE (ponto) na camada vértice'.format(local)
+                    tr('{}: falta o VÉRTICE (ponto) na camada vértice').format(local)
                 )
             else:
                 codigo = attr_texto(feat_v, 'vertice').strip()
@@ -1434,8 +1552,8 @@ def verificar_conexao_parcela(parcela, vertices, limites, vizinhas=None,
                     chave = codigo.upper()
                     if chave in codigos_aba:
                         pendencias.append(
-                            '{}: código de vértice "{}" REPETIDO na mesma aba '
-                            '(já usado no ponto {})'.format(
+                            tr('{}: código de vértice "{}" REPETIDO na mesma aba '
+                               '(já usado no ponto {})').format(
                                 local, codigo, codigos_aba[chave]
                             )
                         )
@@ -1447,16 +1565,16 @@ def verificar_conexao_parcela(parcela, vertices, limites, vizinhas=None,
                 contrario = idx_limites.buscar_anti_horario(pnt, pnt_seg)
                 if contrario is not None:
                     pendencias.append(
-                        '{}: falta o LIMITE em SENTIDO HORÁRIO no lado até '
-                        '({}, {}) (só existe a linha em sentido contrário, '
-                        'limite id {})'.format(
+                        tr('{}: falta o LIMITE em SENTIDO HORÁRIO no lado até '
+                           '({}, {}) (só existe a linha em sentido contrário, '
+                           'limite id {})').format(
                             local, pnt_seg.y(), pnt_seg.x(), contrario.id()
                         )
                     )
                 else:
                     pendencias.append(
-                        '{}: falta o LIMITE em SENTIDO HORÁRIO no lado até '
-                        '({}, {})'.format(local, pnt_seg.y(), pnt_seg.x())
+                        tr('{}: falta o LIMITE em SENTIDO HORÁRIO no lado até '
+                           '({}, {})').format(local, pnt_seg.y(), pnt_seg.x())
                     )
             elif (not perimetro
                     and attr_texto(feat_l, 'tipo').upper() == 'LA6'
@@ -1476,22 +1594,22 @@ def verificar_conexao_parcela(parcela, vertices, limites, vizinhas=None,
                         and not re.search(r'(?<!\w)parte(?!\w)', confrontan)):
                     confrontantes_ja_avisados.add(feat_l.id())
                     pendencias.append(
-                        '{}: confrontante "{}" repete a denominação da parcela '
-                        'sem mencionar "parte" (limite id {})'.format(
+                        tr('{}: confrontante "{}" repete a denominação da parcela '
+                           'sem mencionar "parte" (limite id {})').format(
                             local, attr_texto(feat_l, 'confrontan'), feat_l.id()
                         )
                     )
 
             if not _no_de_limite_em(idx_limites, pnt):
                 pendencias.append(
-                    '{}: limite e parcela NÃO estão conectados no vértice '
-                    '(a linha de limite não possui nó neste ponto)'.format(local)
+                    tr('{}: limite e parcela NÃO estão conectados no vértice '
+                       '(a linha de limite não possui nó neste ponto)').format(local)
                 )
 
     if pendencias:
         raise QgsProcessingException(
-            'Parcela com pendência em vértice/limite/confrontante '
-            '(ODS não gerada):\n  - ' + '\n  - '.join(pendencias)
+            tr('Parcela com pendência em vértice/limite/confrontante '
+               '(ODS não gerada):') + '\n  - ' + '\n  - '.join(pendencias)
         )
 
 
@@ -1507,10 +1625,10 @@ def gerar_ods_parcela(parcela, vertices, limites, caminho_saida,
 
     if not partes:
         raise QgsProcessingException(
-            "A parcela não possui polígono para gerar a planilha."
+            tr("A parcela não possui polígono para gerar a planilha.")
         )
 
-    feedback.pushInfo("Partes (abas de perímetro): {}".format(len(partes)))
+    feedback.pushInfo(tr("Partes (abas de perímetro): {}").format(len(partes)))
 
     idx_vertices = indexar_vertices(vertices)
     idx_limites = indexar_limites(limites)
@@ -1524,7 +1642,7 @@ def gerar_ods_parcela(parcela, vertices, limites, caminho_saida,
         anel = preparar_anel(parte[0])
 
         feedback.pushInfo(
-            "  Parte {} (aba {}): {} vértices | área relativa {:.6g}".format(
+            "  " + tr("Parte {} (aba {}): {} vértices | área relativa {:.6g}").format(
                 numero, numero + 1, len(anel) - 1, area_anel(parte[0])
             )
         )
@@ -1539,7 +1657,7 @@ def gerar_ods_parcela(parcela, vertices, limites, caminho_saida,
     path_ods = localizar_modelo_ods(pasta_shp)
     path_libfile = localizar_soffice()
 
-    path_macro = pasta_macro_libreoffice()
+    path_macro = pasta_macro_libreoffice(path_libfile)
     path_macro.mkdir(parents=True, exist_ok=True)
 
     arquivo_macro = str(path_macro / 'qgis_macro.py')
@@ -1593,15 +1711,27 @@ def gerar_ods_parcela(parcela, vertices, limites, caminho_saida,
             arq.write(data)
 
         # 3) Executa a macro no LibreOffice
-        feedback.pushInfo("Executando macro no LibreOffice...")
+        feedback.pushInfo(tr("Executando macro no LibreOffice..."))
 
+        # --norestore: sem a janela de recuperação de documentos, que travaria a macro
         subprocess.run([
             path_libfile,
             "--invisible",
+            "--norestore",
+            "--nologo",
             path_ods,
             "vnd.sun.star.script:qgis_macro.py$create_table"
             "?language=Python&location=user"
-        ])
+        ], env=ambiente_libreoffice())
+
+        # Com o LibreOffice já aberto (nos três sistemas), o soffice só repassa o
+        # pedido para a janela aberta e volta na hora: espera a planilha antes de
+        # apagar a macro.
+        limite = time.time() + ESPERA_LIBREOFFICE_S
+        while not os.path.exists(caminho_saida) and time.time() < limite:
+            if feedback.isCanceled():
+                break
+            time.sleep(0.5)
 
     finally:
         try:
@@ -1626,7 +1756,7 @@ def gerar_ods_em_planilha_limpa(parcela, vertices, limites, pasta_saida,
             os.remove(caminho_final)
         except Exception as erro:
             raise QgsProcessingException(
-                "Não foi possível remover o ODS de saída anterior:\n{}\n{}"
+                tr("Não foi possível remover o ODS de saída anterior:\n{}\n{}")
                 .format(caminho_final, erro)
             )
 
@@ -1646,8 +1776,8 @@ def gerar_ods_em_planilha_limpa(parcela, vertices, limites, pasta_saida,
 
         if not os.path.exists(caminho_temporario):
             raise QgsProcessingException(
-                "O LibreOffice não criou a planilha temporária:\n{}"
-                .format(caminho_temporario)
+                tr("O LibreOffice não criou a planilha temporária:\n{}")
+                .format(caminho_temporario) + dica_libreoffice()
             )
 
         # Aguarda o tamanho estabilizar (LibreOffice ainda finalizando o arquivo).
@@ -1661,14 +1791,14 @@ def gerar_ods_em_planilha_limpa(parcela, vertices, limites, pasta_saida,
 
         if os.path.getsize(caminho_temporario) <= 0:
             raise QgsProcessingException(
-                "A planilha temporária foi criada, mas está vazia."
+                tr("A planilha temporária foi criada, mas está vazia.")
             )
 
         shutil.copy2(caminho_temporario, caminho_final)
 
         if not os.path.exists(caminho_final) or os.path.getsize(caminho_final) <= 0:
             raise QgsProcessingException(
-                "Não foi possível criar o arquivo ODS definitivo:\n{}"
+                tr("Não foi possível criar o arquivo ODS definitivo:\n{}")
                 .format(caminho_final)
             )
 
@@ -1703,11 +1833,6 @@ class OdsProGenerator(QgsProcessingAlgorithm):
     MODO_LOTE_A_LOTE = 0
     MODO_EM_LOTE = 1
 
-    def tr(self, string, string_pt=None):
-        if string_pt:
-            return QCoreApplication.translate('Processing', string_pt)
-        return QCoreApplication.translate('Processing', string)
-
     def createInstance(self):
         return OdsProGenerator()
 
@@ -1715,10 +1840,10 @@ class OdsProGenerator(QgsProcessingAlgorithm):
         return 'gerar_ods_sigef'
 
     def displayName(self):
-        return 'ODS PRO - Gerador de ODS do SIGEF'
+        return tr('ODS PRO - Gerador de ODS do SIGEF')
 
     def group(self):
-        return '1. Georreferenciamento'
+        return tr('1. Georreferenciamento')
 
     def groupId(self):
         return 'georreferenciamento'
@@ -1737,28 +1862,28 @@ class OdsProGenerator(QgsProcessingAlgorithm):
         url_logo = QUrl.fromLocalFile(
             os.path.join(PASTA_PLUGIN, 'docs', 'images', 'icon.png')).toString()
         return (
-            '<p>Gera planilhas ODS para o SIGEF, preenchidas automaticamente a '
-            'partir das camadas parcela, vértice e limite. Aplicado em projetos '
-            'com um ou poucos lotes, ou com centenas e milhares de lotes. '
-            'Otimiza a etapa de processamento dos dados dos projetos de '
-            'georreferenciamento de imóveis rurais.</p>'
+            '<p>' + tr('Gera planilhas ODS para o SIGEF, preenchidas automaticamente a '
+                       'partir das camadas parcela, vértice e limite. Aplicado em projetos '
+                       'com um ou poucos lotes, ou com centenas e milhares de lotes. '
+                       'Otimiza a etapa de processamento dos dados dos projetos de '
+                       'georreferenciamento de imóveis rurais.') + '</p>'
             f'<p align="center"><img src="{url_ods}" width="300" height="300"></p>'
             f'<p align="left"><img src="{url_logo}" width="96" height="96"></p>'
 
-            '<p>Elaborado por Dra. Ranieli dos Anjos de Souza, Dr. Valdir Moura, '
-            'Maik Rodrigues, Márcio Guerra e Mychelle Novais</p>'
-            '<p>Contato para treinamento: restaurear@gmail.com</p>'
-            '<p><a href="https://wa.me/5569993512657">Fale conosco</a></p>'
+            '<p>' + tr('Elaborado por Dra. Ranieli dos Anjos de Souza, Dr. Valdir Moura, '
+                       'Maik Rodrigues, Márcio Guerra e Mychelle Novais') + '</p>'
+            '<p>' + tr('Contato para treinamento: restaurear@gmail.com') + '</p>'
+            '<p><a href="https://wa.me/5569993512657">' + tr('Fale conosco') + '</a></p>'
         )
 
     def initAlgorithm(self, config=None):
         self.addParameter(
             QgsProcessingParameterEnum(
                 self.MODO,
-                self.tr('Modo de geração'),
+                tr('Modo de geração'),
                 options=[
-                    self.tr('Lote a lote (apenas a parcela selecionada)'),
-                    self.tr('Em lote (todas as parcelas, a partir da selecionada)'),
+                    tr('Lote a lote (apenas a parcela selecionada)'),
+                    tr('Em lote (todas as parcelas, a partir da selecionada)'),
                 ],
                 defaultValue=self.MODO_LOTE_A_LOTE
             )
@@ -1767,7 +1892,7 @@ class OdsProGenerator(QgsProcessingAlgorithm):
         self.addParameter(
             QgsProcessingParameterVectorLayer(
                 self.PARCELA,
-                self.tr('Camada Parcela'),
+                tr('Camada Parcela'),
                 [FONTE_POLIGONO],
                 defaultValue=camada_padrao("parcela")
             )
@@ -1776,7 +1901,7 @@ class OdsProGenerator(QgsProcessingAlgorithm):
         self.addParameter(
             QgsProcessingParameterVectorLayer(
                 self.VERTICE,
-                self.tr('Camada Vertice'),
+                tr('Camada Vertice'),
                 [FONTE_PONTO],
                 defaultValue=camada_padrao("vertice")
             )
@@ -1785,7 +1910,7 @@ class OdsProGenerator(QgsProcessingAlgorithm):
         self.addParameter(
             QgsProcessingParameterVectorLayer(
                 self.LIMITE,
-                self.tr('Camada Limite'),
+                tr('Camada Limite'),
                 [FONTE_LINHA],
                 defaultValue=camada_padrao("limite")
             )
@@ -1794,7 +1919,7 @@ class OdsProGenerator(QgsProcessingAlgorithm):
         self.addParameter(
             QgsProcessingParameterNumber(
                 self.DEC_COORD,
-                self.tr('Casas decimais das coordenadas'),
+                tr('Casas decimais das coordenadas'),
                 type=NUMERO_INTEIRO,
                 defaultValue=3,
                 minValue=3
@@ -1804,7 +1929,7 @@ class OdsProGenerator(QgsProcessingAlgorithm):
         self.addParameter(
             QgsProcessingParameterNumber(
                 self.DEC_PREC,
-                self.tr('Casas decimais das precisões e altitude'),
+                tr('Casas decimais das precisões e altitude'),
                 type=NUMERO_INTEIRO,
                 defaultValue=2,
                 minValue=2
@@ -1814,7 +1939,7 @@ class OdsProGenerator(QgsProcessingAlgorithm):
         self.addParameter(
             QgsProcessingParameterString(
                 self.COD_TECNICO,
-                self.tr(
+                tr(
                     'Código do técnico executante '
                 ),
                 defaultValue='',
@@ -1825,7 +1950,7 @@ class OdsProGenerator(QgsProcessingAlgorithm):
         self.addParameter(
             QgsProcessingParameterBoolean(
                 self.VER_Z,
-                self.tr('Verificar preenchimento de cota Z'),
+                tr('Verificar preenchimento de cota Z'),
                 defaultValue=True
             )
         )
@@ -1833,7 +1958,7 @@ class OdsProGenerator(QgsProcessingAlgorithm):
         self.addParameter(
             QgsProcessingParameterBoolean(
                 self.PERIMETRO,
-                self.tr('Perímetro multiparte'),
+                tr('Perímetro multiparte'),
                 defaultValue=False
             )
         )
@@ -1841,7 +1966,7 @@ class OdsProGenerator(QgsProcessingAlgorithm):
         self.addParameter(
             QgsProcessingParameterBoolean(
                 self.SEL_PROXIMO,
-                self.tr('Selecionar próxima parcela (apenas no modo lote a lote)'),
+                tr('Selecionar próxima parcela (apenas no modo lote a lote)'),
                 defaultValue=True
             )
         )
@@ -1849,7 +1974,7 @@ class OdsProGenerator(QgsProcessingAlgorithm):
         self.addParameter(
             QgsProcessingParameterBoolean(
                 self.VAL_COMPLETA,
-                self.tr(
+                tr(
                     'Validar projeto completo (apenas no modo lote a lote). '
                     'Se desmarcado, valida apenas a parcela atual selecionada'
                 ),
@@ -1860,7 +1985,7 @@ class OdsProGenerator(QgsProcessingAlgorithm):
         self.addParameter(
             QgsProcessingParameterFolderDestination(
                 self.OUTPUT_FOLDER,
-                self.tr('Pasta de saída dos ODS'),
+                tr('Pasta de saída dos ODS'),
                 optional=False,
                 createByDefault=False
             )
@@ -1869,7 +1994,7 @@ class OdsProGenerator(QgsProcessingAlgorithm):
     def checkParameterValues(self, parameters, context):
         """Exige a pasta de saída e camadas vindas do GeoDataBase ou do GeoRural."""
         if not self.parameterAsString(parameters, self.OUTPUT_FOLDER, context):
-            return False, self.tr('Informe a "Pasta de saída dos ODS".')
+            return False, tr('Informe a "Pasta de saída dos ODS".')
 
         for param, tabela in ((self.PARCELA, 'parcela'),
                               (self.VERTICE, 'vertice'),
@@ -1879,13 +2004,13 @@ class OdsProGenerator(QgsProcessingAlgorithm):
                 continue
             erro = erro_da_camada(camada, tabela)
             if erro:
-                return False, self.tr(erro)
+                return False, erro
 
         erro = erro_mistura_bancos([
             self.parameterAsVectorLayer(parameters, p, context)
             for p in (self.PARCELA, self.VERTICE, self.LIMITE)])
         if erro:
-            return False, self.tr(erro)
+            return False, erro
 
         return super().checkParameterValues(parameters, context)
 
@@ -1903,8 +2028,8 @@ class OdsProGenerator(QgsProcessingAlgorithm):
         if ids_null:
             layer.selectByIds(ids_null)
             raise QgsProcessingException(
-                'Erro: Encontradas {} feição(ões) com geometria nula na camada {} '
-                '(feições selecionadas na tabela de atributos). IDs: {}'.format(
+                tr('Erro: Encontradas {} feição(ões) com geometria nula na camada {} '
+                   '(feições selecionadas na tabela de atributos). IDs: {}').format(
                     len(ids_null), layer.name(), ids_null
                 )
             )
@@ -1918,29 +2043,30 @@ class OdsProGenerator(QgsProcessingAlgorithm):
             z_value = feat.attribute('Z')
             if z_value is None or z_value == '' or z_value == 'NULL' or _eh_nulo(z_value):
                 ids_problematicos.append(feat.id())
-                msgs.append('  • Feição id {}: Cota Z não preenchida ou igual a zero!'.format(feat.id()))
+                msgs.append('  • ' + tr('Feição id {}: Cota Z não preenchida ou igual a zero!').format(feat.id()))
                 continue
 
             try:
                 z = float(z_value)
             except (ValueError, TypeError):
                 ids_problematicos.append(feat.id())
-                msgs.append('  • Feição id {}: Cota Z inválida!'.format(feat.id()))
+                msgs.append('  • ' + tr('Feição id {}: Cota Z inválida!').format(feat.id()))
                 continue
 
             if z == 0:
                 ids_problematicos.append(feat.id())
-                msgs.append('  • Feição id {}: Cota Z não preenchida ou igual a zero!'.format(feat.id()))
+                msgs.append('  • ' + tr('Feição id {}: Cota Z não preenchida ou igual a zero!').format(feat.id()))
             elif z > 3000 or z < -10:
                 ids_problematicos.append(feat.id())
                 msgs.append(
-                    '  • Feição id {}: Cota Z ({}) fora dos limites permitidos (-10 a 3000 m)!'.format(feat.id(), z))
+                    '  • ' + tr('Feição id {}: Cota Z ({}) fora dos limites permitidos (-10 a 3000 m)!')
+                    .format(feat.id(), z))
 
         if ids_problematicos:
             layer.selectByIds(ids_problematicos)
             raise QgsProcessingException(
-                'Problemas encontrados na Cota Z em {} feição(ões) da camada Vértice '
-                '(feições selecionadas na tabela de atributos):\n{}'.format(
+                tr('Problemas encontrados na Cota Z em {} feição(ões) da camada Vértice '
+                   '(feições selecionadas na tabela de atributos):\n{}').format(
                     len(ids_problematicos), '\n'.join(msgs)
                 )
             )
@@ -1963,8 +2089,8 @@ class OdsProGenerator(QgsProcessingAlgorithm):
                 for pnt in linha:
                     if idx_vertices.buscar(pnt) is None:
                         raise QgsProcessingException(
-                            'Erro na feição limite {}: Ponto de coordenadas ({}, {}) '
-                            'da camada limite não possui correspondente na camada vértice!'
+                            tr('Erro na feição limite {}: Ponto de coordenadas ({}, {}) '
+                               'da camada limite não possui correspondente na camada vértice!')
                             .format(feat.id(), pnt.y(), pnt.x())
                         )
 
@@ -2007,9 +2133,9 @@ class OdsProGenerator(QgsProcessingAlgorithm):
             raise QgsProcessingException(erro)
 
         if vertice_layer.featureCount() == 0:
-            raise QgsProcessingException('A camada Vértice não pode estar vazia!')
+            raise QgsProcessingException(tr('A camada Vértice não pode estar vazia!'))
         if limite_layer.featureCount() == 0:
-            raise QgsProcessingException('A camada Limite não pode estar vazia!')
+            raise QgsProcessingException(tr('A camada Limite não pode estar vazia!'))
 
         dec_coord = self.parameterAsInt(parameters, self.DEC_COORD, context)
         dec_prec = self.parameterAsInt(parameters, self.DEC_PREC, context)
@@ -2021,7 +2147,10 @@ class OdsProGenerator(QgsProcessingAlgorithm):
 
         pasta_saida = self.parameterAsString(parameters, self.OUTPUT_FOLDER, context)
         if not pasta_saida:
-            raise QgsProcessingException('Informe a "Pasta de saída dos ODS".')
+            raise QgsProcessingException(tr('Informe a "Pasta de saída dos ODS".'))
+
+        # Antes de qualquer parcela: o LibreOffice consegue rodar a macro?
+        verificar_libreoffice()
 
         if modo == self.MODO_EM_LOTE:
             return self.processar_em_lote(
@@ -2054,7 +2183,7 @@ class OdsProGenerator(QgsProcessingAlgorithm):
             feature = next(parcela_layer.getFeatures())
         else:
             raise QgsProcessingException(
-                "Selecione exatamente UMA parcela na camada '{}'!".format(
+                tr("Selecione exatamente UMA parcela na camada '{}'!").format(
                     parcela_layer.name()
                 )
             )
@@ -2064,7 +2193,7 @@ class OdsProGenerator(QgsProcessingAlgorithm):
         partes = partes_ordenadas_por_area(geom)
         if not partes:
             raise QgsProcessingException(
-                'A parcela não possui polígono para gerar a planilha!'
+                tr('A parcela não possui polígono para gerar a planilha!')
             )
 
         try:
@@ -2073,10 +2202,10 @@ class OdsProGenerator(QgsProcessingAlgorithm):
             geometria_valida = False
 
         feedback.pushInfo(
-            'Partes do polígono: {} | Geometria válida: {}'.format(
+            tr('Partes do polígono: {} | Geometria válida: {}').format(
                 len(partes),
-                'sim' if geometria_valida
-                else 'NÃO (auto-intersecção/sobreposição ignorada)'
+                tr('sim') if geometria_valida
+                else tr('NÃO (auto-intersecção/sobreposição ignorada)')
             )
         )
 
@@ -2091,15 +2220,15 @@ class OdsProGenerator(QgsProcessingAlgorithm):
             limites = feicoes_por_localizacao(limite_layer, geom, parcela_layer.crs())
 
         feedback.pushInfo(
-            'Seleção por localização - vértices: {} | limites: {}'.format(
+            tr('Seleção por localização - vértices: {} | limites: {}').format(
                 len(vertices), len(limites)
             )
         )
 
         if not vertices:
-            raise QgsProcessingException('Nenhum vértice toca a parcela!')
+            raise QgsProcessingException(tr('Nenhum vértice toca a parcela!'))
         if not limites:
-            raise QgsProcessingException('Nenhum limite toca a parcela!')
+            raise QgsProcessingException(tr('Nenhum limite toca a parcela!'))
 
         # Atributos obrigatórios vazios: não gera a ODS, informa o erro e
         # (se marcado) já seleciona a próxima parcela.
@@ -2145,13 +2274,13 @@ class OdsProGenerator(QgsProcessingAlgorithm):
             raise
         except Exception as e:
             raise QgsProcessingException(
-                "Erro ao executar a macro do LibreOffice. Verifique se a versão do "
-                "seu LibreOffice ou o seu SO estão atualizados! Detalhes: {}".format(e)
+                tr("Erro ao executar a macro do LibreOffice. Verifique se a versão do "
+                   "seu LibreOffice ou o seu SO estão atualizados! Detalhes: {}").format(e)
             )
 
         if not os.path.exists(output_path) or os.path.getsize(output_path) <= 0:
             raise QgsProcessingException(
-                "O LibreOffice não gerou a planilha ODS esperada:\n{}".format(output_path)
+                tr("O LibreOffice não gerou a planilha ODS esperada:\n{}").format(output_path)
             )
 
         # Seleção automática (vértices, limites e próxima parcela).
@@ -2162,14 +2291,14 @@ class OdsProGenerator(QgsProcessingAlgorithm):
             )
         except Exception as e:
             QgsMessageLog.logMessage(
-                'Falha ao selecionar vértices/limites: {}'.format(e),
+                tr('Falha ao selecionar vértices/limites: {}').format(e),
                 'GeneratorOds', LOG_AVISO
             )
         if sel_proximo:
             self.selecionar_proximo(parcela_layer, feature, feedback)
 
         feedback.pushInfo(
-            "\nODS gerada com sucesso!!\n{}\n\n>----FIM DO JOB!!----<\n".format(
+            tr("\nODS gerada com sucesso!!\n{}\n\n>----FIM DO JOB!!----<\n").format(
                 "_" * 18
             )
         )
@@ -2188,7 +2317,7 @@ class OdsProGenerator(QgsProcessingAlgorithm):
             ids_vertice = selecionar_por_localizacao(
                 vertice_layer, parcela_geom, parcela_layer.crs()
             )
-            msg_v = '{} vértices selecionados automaticamente por localização.'.format(
+            msg_v = tr('{} vértices selecionados automaticamente por localização.').format(
                 len(ids_vertice)
             )
             QgsMessageLog.logMessage(msg_v, 'GeneratorOds', LOG_INFO)
@@ -2198,7 +2327,7 @@ class OdsProGenerator(QgsProcessingAlgorithm):
             ids_limite = selecionar_por_localizacao(
                 limite_layer, parcela_geom, parcela_layer.crs()
             )
-            msg_l = '{} limites selecionados automaticamente por localização.'.format(
+            msg_l = tr('{} limites selecionados automaticamente por localização.').format(
                 len(ids_limite)
             )
             QgsMessageLog.logMessage(msg_l, 'GeneratorOds', LOG_INFO)
@@ -2234,22 +2363,22 @@ class OdsProGenerator(QgsProcessingAlgorithm):
             )
 
             if indice == -1:
-                avisar('Parcela atual não encontrada para selecionar a próxima.',
+                avisar(tr('Parcela atual não encontrada para selecionar a próxima.'),
                        LOG_AVISO)
                 return
 
             if indice + 1 >= len(ordenadas):
-                avisar('Você está na última parcela.')
+                avisar(tr('Você está na última parcela.'))
                 return
 
             proxima = ordenadas[indice + 1]
             parcela_layer.removeSelection()
             parcela_layer.selectByIds([proxima.id()])
             parcela_layer.triggerRepaint()
-            avisar("Próxima parcela selecionada: '{}' (ID {}).".format(
+            avisar(tr("Próxima parcela selecionada: '{}' (ID {}).").format(
                 attr_texto(proxima, CAMPO_DENOMINACAO), proxima.id()))
         except Exception as e:
-            avisar('Não foi possível selecionar a próxima parcela: {}'.format(e),
+            avisar(tr('Não foi possível selecionar a próxima parcela: {}').format(e),
                    LOG_AVISO)
 
     # ---------------- modo: em lote ----------------
@@ -2263,7 +2392,7 @@ class OdsProGenerator(QgsProcessingAlgorithm):
 
         if parcela_layer.fields().indexFromName(CAMPO_DENOMINACAO) < 0:
             raise QgsProcessingException(
-                "O campo '{}' não existe na camada parcela.".format(CAMPO_DENOMINACAO)
+                tr("O campo '{}' não existe na camada parcela.").format(CAMPO_DENOMINACAO)
             )
 
         # ---- parcela inicial ----
@@ -2271,13 +2400,13 @@ class OdsProGenerator(QgsProcessingAlgorithm):
 
         if len(selecionadas) != 1:
             raise QgsProcessingException(
-                "Selecione exatamente UMA parcela na camada '{}'. "
-                "Ela será o primeiro lote do processamento.".format(parcela_layer.name())
+                tr("Selecione exatamente UMA parcela na camada '{}'. "
+                   "Ela será o primeiro lote do processamento.").format(parcela_layer.name())
             )
 
         parcela_inicial = selecionadas[0]
         feedback.pushInfo(
-            "Parcela inicial: {}".format(attr_texto(parcela_inicial, CAMPO_DENOMINACAO))
+            tr("Parcela inicial: {}").format(attr_texto(parcela_inicial, CAMPO_DENOMINACAO))
         )
 
         # ---- todas as parcelas, ordenadas por denominacao ----
@@ -2294,23 +2423,23 @@ class OdsProGenerator(QgsProcessingAlgorithm):
 
         if indice_inicio is None:
             raise QgsProcessingException(
-                "Não foi possível localizar a parcela selecionada na sequência "
-                "de denominação (campo '{}' vazio?).".format(CAMPO_DENOMINACAO)
+                tr("Não foi possível localizar a parcela selecionada na sequência "
+                   "de denominação (campo '{}' vazio?).").format(CAMPO_DENOMINACAO)
             )
 
         parcelas_processar = parcelas[indice_inicio:]
         total = len(parcelas_processar)
 
-        feedback.pushInfo("Parcelas no projeto: {}".format(len(parcelas)))
-        feedback.pushInfo("Parcelas a processar: {}".format(total))
-        feedback.pushInfo("Pasta de saída: {}".format(pasta_saida))
+        feedback.pushInfo(tr("Parcelas no projeto: {}").format(len(parcelas)))
+        feedback.pushInfo(tr("Parcelas a processar: {}").format(total))
+        feedback.pushInfo(tr("Pasta de saída: {}").format(pasta_saida))
 
         gerados = []
         erros = []
 
         for numero, parcela in enumerate(parcelas_processar, start=1):
             if feedback.isCanceled():
-                feedback.pushInfo("Processamento cancelado pelo usuário.")
+                feedback.pushInfo(tr("Processamento cancelado pelo usuário."))
                 break
 
             denominacao = attr_texto(parcela, CAMPO_DENOMINACAO)
@@ -2328,7 +2457,7 @@ class OdsProGenerator(QgsProcessingAlgorithm):
 
                 if not partes:
                     raise QgsProcessingException(
-                        "A parcela não possui polígono válido para leitura."
+                        tr("A parcela não possui polígono válido para leitura.")
                     )
 
                 try:
@@ -2337,10 +2466,10 @@ class OdsProGenerator(QgsProcessingAlgorithm):
                     valida = False
 
                 feedback.pushInfo(
-                    "Partes do polígono: {} | Geometria válida: {}".format(
+                    tr("Partes do polígono: {} | Geometria válida: {}").format(
                         len(partes),
-                        "sim" if valida
-                        else "NÃO (auto-intersecção/sobreposição ignorada)"
+                        tr("sim") if valida
+                        else tr("NÃO (auto-intersecção/sobreposição ignorada)")
                     )
                 )
 
@@ -2353,16 +2482,16 @@ class OdsProGenerator(QgsProcessingAlgorithm):
                 )
 
                 feedback.pushInfo(
-                    "Seleção por localização - vértices: {} | limites: {}".format(
+                    tr("Seleção por localização - vértices: {} | limites: {}").format(
                         len(vertices), len(limites)
                     )
                 )
 
                 if not vertices:
-                    raise QgsProcessingException("Nenhum vértice toca a parcela.")
+                    raise QgsProcessingException(tr("Nenhum vértice toca a parcela."))
 
                 if not limites:
-                    raise QgsProcessingException("Nenhum limite toca a parcela.")
+                    raise QgsProcessingException(tr("Nenhum limite toca a parcela."))
 
                 # Atributos obrigatórios vazios: não gera, vai para a próxima.
                 verificar_preenchimento(vertices, limites)
@@ -2382,24 +2511,24 @@ class OdsProGenerator(QgsProcessingAlgorithm):
             except Exception as erro:
                 mensagem = "{} | {}".format(denominacao, str(erro))
                 erros.append(mensagem)
-                feedback.reportError("ERRO: " + mensagem, False)
+                feedback.reportError(tr("ERRO: {}").format(mensagem), False)
                 QgsMessageLog.logMessage(mensagem, 'GeneratorOds', LOG_CRITICO)
 
             feedback.setProgress(int(100 * numero / total))
 
         feedback.pushInfo("\n" + "=" * 60)
-        feedback.pushInfo("PROCESSAMENTO CONCLUÍDO")
-        feedback.pushInfo("ODS gerados: {}".format(len(gerados)))
-        feedback.pushInfo("Erros: {}".format(len(erros)))
+        feedback.pushInfo(tr("PROCESSAMENTO CONCLUÍDO"))
+        feedback.pushInfo(tr("ODS gerados: {}").format(len(gerados)))
+        feedback.pushInfo(tr("Erros: {}").format(len(erros)))
 
         if erros:
             feedback.reportError(
-                "\nERROS:\n" + "\n".join(" - " + e for e in erros), False
+                "\n" + tr("ERROS:") + "\n" + "\n".join(" - " + e for e in erros), False
             )
 
             if not gerados:
                 raise QgsProcessingException(
-                    "Nenhuma planilha foi gerada. Primeiro erro:\n{}".format(erros[0])
+                    tr("Nenhuma planilha foi gerada. Primeiro erro:\n{}").format(erros[0])
                 )
 
         return {self.OUTPUT_FOLDER: pasta_saida}

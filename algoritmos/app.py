@@ -59,6 +59,7 @@ from ..compat import (
     NUMERO_INTEIRO, PARAM_AVANCADO, TIPO_DECIMAL, TIPO_TEXTO, WKB_MULTIPOLIGONO,
 )
 from . import PASTA_PLUGIN
+from ..traducao import tr
 
 NOMES_CLASSES = {
     1: "formacao_florestal",
@@ -113,10 +114,10 @@ def _baixar_pdf_incra(feedback):
         if _eh_pdf_valido(caminho_pdf):
             return caminho_pdf
         # cache de uma tentativa anterior que baixou algo corrompido/incompleto
-        feedback.pushInfo("Cache do PDF do INCRA estava corrompido; baixando de novo...")
+        feedback.pushInfo(tr("Cache do PDF do INCRA estava corrompido; baixando de novo..."))
         os.remove(caminho_pdf)
 
-    feedback.pushInfo(f"Baixando tabela de módulos fiscais do INCRA ({URL_PDF_INCRA}) ...")
+    feedback.pushInfo(tr("Baixando tabela de módulos fiscais do INCRA ({}) ...").format(URL_PDF_INCRA))
     try:
         # alguns sites de governo recusam/truncam pedidos sem User-Agent de
         # navegador, o que gera um PDF corrompido/incompleto no download
@@ -128,23 +129,23 @@ def _baixar_pdf_incra(feedback):
             saida.write(resposta.read())
     except Exception as e:
         raise QgsProcessingException(
-            f"Não consegui baixar o PDF do INCRA automaticamente ({e}). "
-            f"Baixe manualmente de {URL_PDF_INCRA} e salve em {caminho_pdf}, "
-            f"depois rode de novo. Ou escolha o arquivo no campo "
-            f"'Tabela de módulos fiscais'."
+            tr("Não consegui baixar o PDF do INCRA automaticamente ({erro}). "
+               "Baixe manualmente de {url} e salve em {caminho}, "
+               "depois rode de novo. Ou escolha o arquivo no campo "
+               "'Tabela de módulos fiscais'.").format(erro=e, url=URL_PDF_INCRA, caminho=caminho_pdf)
         )
 
     if not _eh_pdf_valido(caminho_pdf):
         os.remove(caminho_pdf)
         raise QgsProcessingException(
-            f"O download do PDF do INCRA terminou, mas o arquivo não é um PDF "
-            f"válido (pode ser uma página de erro/bloqueio do site). Baixe "
-            f"manualmente de {URL_PDF_INCRA} e salve em {caminho_pdf}, depois "
-            f"rode de novo. Ou escolha o arquivo no campo "
-            f"'Tabela de módulos fiscais'."
+            tr("O download do PDF do INCRA terminou, mas o arquivo não é um PDF "
+               "válido (pode ser uma página de erro/bloqueio do site). Baixe "
+               "manualmente de {url} e salve em {caminho}, depois "
+               "rode de novo. Ou escolha o arquivo no campo "
+               "'Tabela de módulos fiscais'.").format(url=URL_PDF_INCRA, caminho=caminho_pdf)
         )
 
-    feedback.pushInfo("Download concluído.")
+    feedback.pushInfo(tr("Download concluído."))
     return caminho_pdf
 
 
@@ -154,12 +155,17 @@ def _texto_pdf_com_layout(pdf_path, feedback):
     (Linux/poppler) primeiro; se não existir no sistema (ex.: Windows sem
     poppler no PATH), cai para a biblioteca pypdf em modo "layout"."""
     try:
+        # saída em UTF-8 nos três sistemas (com text=True o Windows decodificaria
+        # em cp1252 e estragaria os acentos); sem janela de console no Windows
         return subprocess.run(
-            ["pdftotext", "-layout", pdf_path, "-"],
-            check=True, capture_output=True, text=True
-        ).stdout
+            ["pdftotext", "-layout", "-enc", "UTF-8", pdf_path, "-"],
+            check=True, capture_output=True,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        ).stdout.decode("utf-8", errors="replace")
     except FileNotFoundError:
-        feedback.pushInfo("pdftotext não encontrado neste sistema; usando pypdf...")
+        feedback.pushInfo(tr("pdftotext não encontrado neste sistema; usando pypdf..."))
+    except (OSError, subprocess.CalledProcessError):
+        feedback.pushInfo(tr("pdftotext falhou ao ler o PDF; usando pypdf..."))
 
     try:
         from pypdf import PdfReader
@@ -173,9 +179,9 @@ def _texto_pdf_com_layout(pdf_path, feedback):
             from pypdf import PdfReader
         except Exception as e:
             raise QgsProcessingException(
-                f"Não consegui extrair texto do PDF do INCRA: falha ao carregar a "
-                f"biblioteca 'pypdf' incluída no plugin ({e}). Escolha um CSV com "
-                f"os módulos fiscais no campo 'Tabela de módulos fiscais'."
+                tr("Não consegui extrair texto do PDF do INCRA: falha ao carregar a "
+                   "biblioteca 'pypdf' incluída no plugin ({}). Escolha um CSV com "
+                   "os módulos fiscais no campo 'Tabela de módulos fiscais'.").format(e)
             )
 
     leitor = PdfReader(pdf_path)
@@ -201,8 +207,8 @@ def _extrair_modulos_fiscais_pdf(pdf_path, feedback):
             falhas += 1
             continue
         modulos[m.group("nome").strip().upper()] = float(m.group("modulo_fiscal"))
-    feedback.pushInfo(f"[módulos fiscais] {len(modulos)} municípios extraídos "
-                       f"({falhas} linhas ignoradas).")
+    feedback.pushInfo(tr("[módulos fiscais] {} municípios extraídos "
+                         "({} linhas ignoradas).").format(len(modulos), falhas))
     return modulos
 
 
@@ -238,10 +244,10 @@ def _ler_csv_modulos(caminho):
             cabecalho, ("modulo_fiscal_ha", "modulo_fiscal", "módulo fiscal", "mod_fisc"),
             ("modulo", "módulo", "mod"))
         if i_nome < 0 or i_mod < 0:
-            raise QgsProcessingException(
+            raise QgsProcessingException(tr(
                 "Não reconheci as colunas do CSV de módulos fiscais. O cabeçalho precisa "
                 "ter uma coluna com o nome do município (ex.: municipio) e outra com o "
-                "módulo fiscal em hectares (ex.: modulo_fiscal_ha).")
+                "módulo fiscal em hectares (ex.: modulo_fiscal_ha)."))
         modulos = {}
         for linha in leitor:
             if len(linha) <= max(i_nome, i_mod):
@@ -266,20 +272,20 @@ def preparar_modulos_fiscais(caminho_tabela, feedback):
     if caminho_tabela:
         if not os.path.exists(caminho_tabela):
             raise QgsProcessingException(
-                f"Não encontrei o arquivo da tabela de módulos fiscais: {caminho_tabela}")
+                tr("Não encontrei o arquivo da tabela de módulos fiscais: {}").format(caminho_tabela))
         if caminho_tabela.lower().endswith(".csv"):
             _CACHE_MODULOS.update(_ler_csv_modulos(caminho_tabela))
         else:
             if not _eh_pdf_valido(caminho_tabela):
                 raise QgsProcessingException(
-                    "O arquivo da tabela de módulos fiscais não é um PDF nem um CSV válido.")
+                    tr("O arquivo da tabela de módulos fiscais não é um PDF nem um CSV válido."))
             _CACHE_MODULOS.update(_extrair_modulos_fiscais_pdf(caminho_tabela, feedback))
         if not _CACHE_MODULOS:
             raise QgsProcessingException(
-                "O arquivo da tabela de módulos fiscais não trouxe nenhum município.")
+                tr("O arquivo da tabela de módulos fiscais não trouxe nenhum município."))
         feedback.pushInfo(
-            f"Tabela de módulos fiscais lida do arquivo escolhido: "
-            f"{len(_CACHE_MODULOS)} municípios.")
+            tr("Tabela de módulos fiscais lida do arquivo escolhido: "
+               "{} municípios.").format(len(_CACHE_MODULOS)))
         return
 
     caminho_csv = os.path.join(_pasta_cache_incra(), "modulos_fiscais_incra_cache.csv")
@@ -307,10 +313,10 @@ def obter_modulo_fiscal(nome_municipio, feedback):
     nome_norm = nome_municipio.strip().upper()
     if nome_norm not in _CACHE_MODULOS:
         raise QgsProcessingException(
-            f"Município '{nome_municipio}' não encontrado na tabela de módulos fiscais. "
-            f"Confira a grafia (igual à do INCRA). Se a tabela estiver desatualizada, "
-            f"apague o arquivo modulos_fiscais_incra_cache.csv da pasta restaure_cache "
-            f"ou escolha a tabela no campo 'Tabela de módulos fiscais'.")
+            tr("Município '{}' não encontrado na tabela de módulos fiscais. "
+               "Confira a grafia (igual à do INCRA). Se a tabela estiver desatualizada, "
+               "apague o arquivo modulos_fiscais_incra_cache.csv da pasta restaure_cache "
+               "ou escolha a tabela no campo 'Tabela de módulos fiscais'.").format(nome_municipio))
     return _CACHE_MODULOS[nome_norm]
 
 
@@ -437,19 +443,19 @@ class _PosProcessamento(QgsProcessingLayerPostProcessorInterface):
                 layer.setRenderer(QgsCategorizedSymbolRenderer("excede_61b", [
                     QgsRendererCategory(
                         "sim", self._simbolo("215,48,39,160", "165,0,38,255", "0.6"),
-                        f"Excede o teto do Art. 61-B ({cont['sim']})"),
+                        tr("Excede o teto do Art. 61-B ({})").format(cont['sim'])),
                     QgsRendererCategory(
                         "nao", self._simbolo("65,171,93,130", "35,139,69,255"),
-                        f"Dentro do teto do Art. 61-B ({cont['nao']})"),
+                        tr("Dentro do teto do Art. 61-B ({})").format(cont['nao'])),
                     QgsRendererCategory(
                         "sem teto", self._simbolo("107,174,214,130", "33,113,181,255"),
-                        f"Sem teto, de 4 a 10 MF ({cont['sem teto']})"),
+                        tr("Sem teto, de 4 a 10 MF ({})").format(cont['sem teto'])),
                     QgsRendererCategory(
                         "nao se aplica", self._simbolo("189,189,189,130", "99,99,99,255"),
-                        f"Não se aplica, acima de 10 MF ({cont['nao se aplica']})"),
+                        tr("Não se aplica, acima de 10 MF ({})").format(cont['nao se aplica'])),
                     QgsRendererCategory(
                         "", self._simbolo("189,189,189,90"),
-                        f"Outros, sem classificação ({cont['outros']})"),
+                        tr("Outros, sem classificação ({})").format(cont['outros'])),
                 ]))
             elif self.tipo == "cheia":
                 # só contorno azul tracejado, para comparar com a APP reduzida
@@ -458,11 +464,11 @@ class _PosProcessamento(QgsProcessingLayerPostProcessorInterface):
                     "outline_width": "0.7", "outline_style": "dash"})))
             elif self.tipo == "lote" and campos.indexFromName("lote_passivo_pct") >= 0:
                 faixas = [
-                    (0.0, 5.0, "255,255,178,150", "Passivo até 5%"),
-                    (5.0, 15.0, "254,204,92,150", "Passivo de 5% a 15%"),
-                    (15.0, 30.0, "253,141,60,150", "Passivo de 15% a 30%"),
-                    (30.0, 50.0, "240,59,32,150", "Passivo de 30% a 50%"),
-                    (50.0, 100.0001, "189,0,38,150", "Passivo acima de 50%"),
+                    (0.0, 5.0, "255,255,178,150", tr("Passivo até 5%")),
+                    (5.0, 15.0, "254,204,92,150", tr("Passivo de 5% a 15%")),
+                    (15.0, 30.0, "253,141,60,150", tr("Passivo de 15% a 30%")),
+                    (30.0, 50.0, "240,59,32,150", tr("Passivo de 30% a 50%")),
+                    (50.0, 100.0001, "189,0,38,150", tr("Passivo acima de 50%")),
                 ]
                 idx = campos.indexFromName("lote_passivo_pct")
                 cont = [0] * len(faixas)
@@ -490,7 +496,7 @@ class _PosProcessamento(QgsProcessingLayerPostProcessorInterface):
                     no.setCustomProperty("showFeatureCount", False)
                     layer.setName(f"{layer.name()} [{total}]")
         except Exception as e:  # nunca derruba o algoritmo por causa de estilo
-            feedback.pushWarning(f"Não consegui aplicar o estilo/contagem na camada: {e}")
+            feedback.pushWarning(tr("Não consegui aplicar o estilo/contagem na camada: {}").format(e))
 
 
 class GerarAPP(QgsProcessingAlgorithm):
@@ -499,10 +505,10 @@ class GerarAPP(QgsProcessingAlgorithm):
         return "gerar_app"
 
     def displayName(self):
-        return "Gerador de APP"
+        return tr("Gerador de APP")
 
     def group(self):
-        return "2. Regularização Ambiental"
+        return tr("2. Regularização Ambiental")
 
     def groupId(self):
         return "regularizacao_ambiental"
@@ -513,11 +519,11 @@ class GerarAPP(QgsProcessingAlgorithm):
             os.path.join(PASTA_PLUGIN, "docs", "images", "icon.png")).toString()
         return (
             f'<p><img src="{url_logo}" width="96" height="96"></p>'
-            "<p>Gera área de preservação permanente APP automaticamente, "
-            "considerando a escadinha com base na lei 12.651/12.</p>"
-            "<p>Elaborado por Dra. Ranieli dos Anjos de Souza e Dr. Valdir Moura</p>"
-            "<p>Contato para treinamento: restaurear@gmail.com</p>"
-            '<p><a href="https://wa.me/5569993512657">Fale conosco</a></p>'
+            "<p>" + tr("Gera área de preservação permanente APP automaticamente, "
+                       "considerando a escadinha com base na lei 12.651/12.") + "</p>"
+            "<p>" + tr("Elaborado por Dra. Ranieli dos Anjos de Souza e Dr. Valdir Moura") + "</p>"
+            "<p>" + tr("Contato para treinamento: restaurear@gmail.com") + "</p>"
+            '<p><a href="https://wa.me/5569993512657">' + tr("Fale conosco") + "</a></p>"
         )
 
     def icon(self):
@@ -528,49 +534,49 @@ class GerarAPP(QgsProcessingAlgorithm):
 
     def initAlgorithm(self, config=None):
         self.addParameter(QgsProcessingParameterFeatureSource(
-            "HIDROGRAFIA", "Hidrografia (linhas)", [FONTE_LINHA]))
+            "HIDROGRAFIA", tr("Hidrografia (linhas)"), [FONTE_LINHA]))
         self.addParameter(QgsProcessingParameterField(
-            "CAMPO_LARGURA", "Campo com a largura do curso d'água (m)",
+            "CAMPO_LARGURA", tr("Campo com a largura do curso d'água (m)"),
             parentLayerParameterName="HIDROGRAFIA",
             type=FILTRO_CAMPO_NUMERICO, optional=True))
         self.addParameter(QgsProcessingParameterFeatureSource(
-            "LAGOS_LAGOAS", "Rios / lagos / lagoas em polígono",
+            "LAGOS_LAGOAS", tr("Rios / lagos / lagoas em polígono"),
             [FONTE_POLIGONO], optional=True))
         self.addParameter(QgsProcessingParameterField(
-            "CAMPO_TIPO_POLIGONO", "Campo delimitador de hidrografia",
+            "CAMPO_TIPO_POLIGONO", tr("Campo delimitador de hidrografia"),
             parentLayerParameterName="LAGOS_LAGOAS",
             type=FILTRO_CAMPO_TEXTO, optional=True))
         self.addParameter(QgsProcessingParameterFeatureSource(
-            "NASCENTES", "Nascentes (pontos)", [FONTE_PONTO],
+            "NASCENTES", tr("Nascentes (pontos)"), [FONTE_PONTO],
             optional=True))
         self.addParameter(QgsProcessingParameterFeatureSource(
-            "LOTES", "Lotes / imóveis (polígonos)", [FONTE_POLIGONO]))
+            "LOTES", tr("Lotes / imóveis (polígonos)"), [FONTE_POLIGONO]))
         self.addParameter(QgsProcessingParameterField(
-            "CAMPO_MUNICIPIO", "Campo com o nome do município",
+            "CAMPO_MUNICIPIO", tr("Campo com o nome do município"),
             parentLayerParameterName="LOTES", type=FILTRO_CAMPO_TEXTO))
         self.addParameter(QgsProcessingParameterFile(
-            "TABELA_MODULOS", "Tabela de módulos fiscais (PDF do INCRA ou CSV)",
+            "TABELA_MODULOS", tr("Tabela de módulos fiscais (PDF do INCRA ou CSV)"),
             behavior=ARQUIVO_UNICO, optional=True,
-            fileFilter="Tabela de módulos fiscais (*.pdf *.csv)"))
+            fileFilter=tr("Tabela de módulos fiscais") + " (*.pdf *.csv)"))
         self.addParameter(QgsProcessingParameterRasterLayer(
-            "RASTER_CLASSES", "Raster de classes"))
+            "RASTER_CLASSES", tr("Raster de classes")))
         self.addParameter(QgsProcessingParameterNumber(
-            "AREA_MIN_ILHA", "Eliminar ilhas menores que (ha) [0 = não filtra]",
+            "AREA_MIN_ILHA", tr("Eliminar ilhas menores que (ha) [0 = não filtra]"),
             NUMERO_DECIMAL, 0.0, minValue=0))
         self.addParameter(QgsProcessingParameterNumber(
-            "SUAVIZACAO", "Suavizar bordas da zona consolidada (iterações) [0 = não suaviza]",
+            "SUAVIZACAO", tr("Suavizar bordas da zona consolidada (iterações) [0 = não suaviza]"),
             NUMERO_INTEIRO, 0, minValue=0, maxValue=5))
         self.addParameter(QgsProcessingParameterBoolean(
             "AREA_PELO_VETOR",
-            "Calcular áreas pelo vetor",
+            tr("Calcular áreas pelo vetor"),
             defaultValue=False))
 
         for nome, rotulo, padrao in [
-            ("CLASSE_FLORESTAL", "Código da classe: formação florestal", 1),
-            ("CLASSE_CONSOLIDADA", "Código da classe: área consolidada", 2),
-            ("CLASSE_HIDRICO", "Código da classe: corpo hídrico", 3),
-            ("CLASSE_PASSIVO", "Código da classe: passivo", 4),
-            ("CLASSE_REGENERACAO", "Código da classe: floresta em regeneração", 5),
+            ("CLASSE_FLORESTAL", tr("Código da classe: formação florestal"), 1),
+            ("CLASSE_CONSOLIDADA", tr("Código da classe: área consolidada"), 2),
+            ("CLASSE_HIDRICO", tr("Código da classe: corpo hídrico"), 3),
+            ("CLASSE_PASSIVO", tr("Código da classe: passivo"), 4),
+            ("CLASSE_REGENERACAO", tr("Código da classe: floresta em regeneração"), 5),
         ]:
             p = QgsProcessingParameterNumber(
                 nome, rotulo, NUMERO_INTEIRO, padrao, minValue=0)
@@ -578,25 +584,25 @@ class GerarAPP(QgsProcessingAlgorithm):
             self.addParameter(p)
 
         p = QgsProcessingParameterNumber(
-            "RAIO_NASCENTE_CHEIO", "Raio de APP de nascente, largura cheia (m)",
+            "RAIO_NASCENTE_CHEIO", tr("Raio de APP de nascente, largura cheia (m)"),
             NUMERO_DECIMAL, 50.0, minValue=0)
         p.setFlags(p.flags() | PARAM_AVANCADO)
         self.addParameter(p)
 
         p = QgsProcessingParameterNumber(
-            "RAIO_NASCENTE_ESCADINHA", "Raio de APP de nascente, escadinha (m)",
+            "RAIO_NASCENTE_ESCADINHA", tr("Raio de APP de nascente, escadinha (m)"),
             NUMERO_DECIMAL, 15.0, minValue=0)
         p.setFlags(p.flags() | PARAM_AVANCADO)
         self.addParameter(p)
 
         self.addParameter(QgsProcessingParameterFeatureSink(
-            "APP", "APP por lote (classes dentro da APP e checagem do Art. 61-B)",
+            "APP", tr("APP por lote (classes dentro da APP e checagem do Art. 61-B)"),
             FONTE_POLIGONO))
         self.addParameter(QgsProcessingParameterFeatureSink(
-            "CLASSES_POR_LOTE", "Classes do lote inteiro",
+            "CLASSES_POR_LOTE", tr("Classes do lote inteiro"),
             FONTE_POLIGONO))
         self.addParameter(QgsProcessingParameterFeatureSink(
-            "APP_CHEIA", "APP cheia (Art. 4º, sem escadinha, só para visualização)",
+            "APP_CHEIA", tr("APP cheia (Art. 4º, sem escadinha, só para visualização)"),
             FONTE_POLIGONO, optional=True, createByDefault=True))
 
     # -----------------------------------------------------------------------
@@ -627,11 +633,11 @@ class GerarAPP(QgsProcessingAlgorithm):
         raio_nasc_escada = self.parameterAsDouble(parameters, "RAIO_NASCENTE_ESCADINHA", context)
 
         if hidro is None:
-            raise QgsProcessingException("Hidrografia inválida.")
+            raise QgsProcessingException(tr("Hidrografia inválida."))
         if lotes is None:
-            raise QgsProcessingException("Camada de lotes inválida.")
+            raise QgsProcessingException(tr("Camada de lotes inválida."))
         if raster_classes is None:
-            raise QgsProcessingException("Raster de classes inválido.")
+            raise QgsProcessingException(tr("Raster de classes inválido."))
 
         caminho_raster = raster_classes.source()
         area_min_ilha_ha = self.parameterAsDouble(parameters, "AREA_MIN_ILHA", context)
@@ -662,7 +668,7 @@ class GerarAPP(QgsProcessingAlgorithm):
         }, context=context, feedback=feedback, is_child_algorithm=True)["OUTPUT"]
 
         # ---- APP cheia (Art. 4º), uma vez só para toda a área -----------------
-        feedback.pushInfo("Gerando APP cheia (Art. 4º) ao longo da hidrografia...")
+        feedback.pushInfo(tr("Gerando APP cheia (Art. 4º) ao longo da hidrografia..."))
         if campo_largura:
             expr_largura = f'coalesce("{campo_largura}", {largura_padrao})'
         else:
@@ -776,7 +782,7 @@ class GerarAPP(QgsProcessingAlgorithm):
             return {}
 
         # ---- Zona consolidada (classe 2), direto do raster --------------------
-        feedback.pushInfo("Identificando zona consolidada (classes 2 e 5) no raster...")
+        feedback.pushInfo(tr("Identificando zona consolidada (classes 2 e 5) no raster..."))
         zona_escadinha = self._construir_zona_escadinha(
             caminho_raster, classe_consolidada, classe_regeneracao, context, feedback,
             iter_suavizacao)
@@ -834,8 +840,10 @@ class GerarAPP(QgsProcessingAlgorithm):
             aplica_escadinha = True
 
             feedback.pushInfo(
-                f"Lote fid={fid} | município={nome_municipio} | área={area_lote_ha:.2f} ha "
-                f"| MF={n_mf:.3f} | pequena propriedade={pequena_propriedade}"
+                tr("Lote fid={fid} | município={municipio} | área={area:.2f} ha "
+                   "| MF={mf:.3f} | pequena propriedade={pequena}").format(
+                    fid=fid, municipio=nome_municipio, area=area_lote_ha, mf=n_mf,
+                    pequena=pequena_propriedade)
             )
 
             componentes_lote = []  # resultado (cheio ou reduzido) de cada feição
@@ -958,7 +966,7 @@ class GerarAPP(QgsProcessingAlgorithm):
                 nova.setGeometry(app_geom)
                 feicoes_app.append(nova)
             else:
-                feedback.pushWarning(f"Lote fid={fid}: nenhuma APP dentro do lote.")
+                feedback.pushWarning(tr("Lote fid={}: nenhuma APP dentro do lote.").format(fid))
 
             # APP cheia deste lote e quanto a escadinha reduziu
             cheia_geom = self._recortar_poligonos(
@@ -992,9 +1000,9 @@ class GerarAPP(QgsProcessingAlgorithm):
         app_por_lote = self._camada(id_app_tmp, context)
 
         # ---- Classes por lote (área total) e por lote (dentro da APP) -----------
-        feedback.pushInfo("Calculando área de cada classe por lote...")
+        feedback.pushInfo(tr("Calculando área de cada classe por lote..."))
         if area_pelo_vetor:
-            feedback.pushInfo("Modo: área geométrica (raster vetorizado x polígonos).")
+            feedback.pushInfo(tr("Modo: área geométrica (raster vetorizado x polígonos)."))
             poligonos_classes = self._poligonizar_classes(
                 caminho_raster, lotes_com_fid, context, feedback)
 
@@ -1003,7 +1011,7 @@ class GerarAPP(QgsProcessingAlgorithm):
                     alvo, poligonos_classes, prefixo, todas_as_classes,
                     extras_por_fid, campo_id, classe_consolidada, context, feedback)
         else:
-            feedback.pushInfo("Modo: contagem de pixels (histograma zonal).")
+            feedback.pushInfo(tr("Modo: contagem de pixels (histograma zonal)."))
 
             def tabela(alvo, prefixo):
                 hist = self._histograma(alvo, caminho_raster, prefixo, context, feedback)
@@ -1040,7 +1048,7 @@ class GerarAPP(QgsProcessingAlgorithm):
                     WKB_MULTIPOLIGONO, crs)
             except Exception as e:
                 sink_cheia, id_cheia = None, None
-                feedback.pushWarning(f"Não consegui criar a camada de APP cheia: {e}")
+                feedback.pushWarning(tr("Não consegui criar a camada de APP cheia: {}").format(e))
             if sink_cheia is not None:
                 for f in feicoes_cheia:
                     sink_cheia.addFeature(f, INSERCAO_RAPIDA)
@@ -1060,7 +1068,7 @@ class GerarAPP(QgsProcessingAlgorithm):
         resultado = {"APP": id_app, "CLASSES_POR_LOTE": id_lote}
         if id_cheia:
             resultado["APP_CHEIA"] = id_cheia
-        feedback.pushInfo(f"Lotes processados: {len(extras_por_fid)}")
+        feedback.pushInfo(tr("Lotes processados: {}").format(len(extras_por_fid)))
         return resultado
 
     # -----------------------------------------------------------------------
@@ -1096,7 +1104,7 @@ class GerarAPP(QgsProcessingAlgorithm):
             area_pixel_ha = self._tamanho_pixel_ha(caminho_raster)
             limiar = int(math.ceil(area_min_ha / area_pixel_ha))
             if limiar <= 1:
-                feedback.pushInfo("Área mínima de ilha menor que 1 pixel: nada a filtrar.")
+                feedback.pushInfo(tr("Área mínima de ilha menor que 1 pixel: nada a filtrar."))
                 return caminho_raster
 
             destino = QgsProcessingUtils.generateTempFilename("classes_filtradas.tif")
@@ -1121,14 +1129,14 @@ class GerarAPP(QgsProcessingAlgorithm):
             copia = None
 
             feedback.pushInfo(
-                f"Filtro de ilhas aplicado: manchas < {area_min_ha} ha "
-                f"(< {limiar} pixels) absorvidas pela classe vizinha. A floresta foi "
-                f"preservada ({n_restaurados} pixels que a peneira apagaria foram "
-                f"devolvidos).")
+                tr("Filtro de ilhas aplicado: manchas < {} ha "
+                   "(< {} pixels) absorvidas pela classe vizinha. A floresta foi "
+                   "preservada ({} pixels que a peneira apagaria foram "
+                   "devolvidos).").format(area_min_ha, limiar, n_restaurados))
             return destino
         except Exception as e:
             feedback.pushWarning(
-                f"Não consegui filtrar as ilhas ({e}); seguindo com o raster original.")
+                tr("Não consegui filtrar as ilhas ({}); seguindo com o raster original.").format(e))
             return caminho_raster
 
     def _tamanho_pixel_ha(self, caminho_raster):
@@ -1141,7 +1149,7 @@ class GerarAPP(QgsProcessingAlgorithm):
                                    context, feedback, iteracoes_suavizacao=0):
         ds = gdal.Open(caminho_raster)
         if ds is None:
-            raise QgsProcessingException(f"Não consegui abrir o raster: {caminho_raster}")
+            raise QgsProcessingException(tr("Não consegui abrir o raster: {}").format(caminho_raster))
         array = ds.GetRasterBand(1).ReadAsArray()
         # zona onde vale a escadinha: área consolidada (2) + floresta em
         # regeneração (5), que é tratada como se fosse área consolidada
@@ -1175,8 +1183,8 @@ class GerarAPP(QgsProcessingAlgorithm):
 
         area_base = self._area_total(zona, context)
         feedback.pushInfo(
-            f"Zona consolidada (classes {classe_consolidada} e {classe_regeneracao}): "
-            f"{area_base / 10000.0:.2f} ha")
+            tr("Zona consolidada (classes {} e {}): "
+               "{:.2f} ha").format(classe_consolidada, classe_regeneracao, area_base / 10000.0))
 
         if iteracoes_suavizacao > 0:
             # arredonda os "degraus" de pixel da borda da zona consolidada
@@ -1197,11 +1205,11 @@ class GerarAPP(QgsProcessingAlgorithm):
             if 0.9 <= razao <= 1.1:
                 zona = zona_suave
                 feedback.pushInfo(
-                    f"Suavização aplicada (zona com {razao * 100:.1f}% da área original).")
+                    tr("Suavização aplicada (zona com {:.1f}% da área original).").format(razao * 100))
             else:
                 feedback.pushWarning(
-                    f"A suavização mudou a área da zona consolidada em mais de 10% "
-                    f"({razao * 100:.1f}% da original). Usando a zona SEM suavizar.")
+                    tr("A suavização mudou a área da zona consolidada em mais de 10% "
+                       "({:.1f}% da original). Usando a zona SEM suavizar.").format(razao * 100))
         return zona
 
     def _poligonizar_classes(self, caminho_raster, lotes_ref, context, feedback):
@@ -1223,8 +1231,8 @@ class GerarAPP(QgsProcessingAlgorithm):
             caminho_base = recorte
         except Exception as e:
             feedback.pushWarning(
-                f"Não consegui recortar o raster pela extensão dos lotes ({e}); "
-                f"vetorizando o raster inteiro (pode demorar).")
+                tr("Não consegui recortar o raster pela extensão dos lotes ({}); "
+                   "vetorizando o raster inteiro (pode demorar).").format(e))
 
         caminho_poligonos = QgsProcessingUtils.generateTempFilename("classes_poligonizadas.gpkg")
         processing.run("gdal:polygonize", {
@@ -1388,7 +1396,7 @@ class GerarAPP(QgsProcessingAlgorithm):
         camada = QgsProcessingUtils.mapLayerFromString(valor, context)
         if camada is None:
             raise QgsProcessingException(
-                f"Não consegui acessar a camada intermediária '{valor}'.")
+                tr("Não consegui acessar a camada intermediária '{}'.").format(valor))
         return camada
 
     def _histograma(self, entrada, caminho_raster, prefixo, context, feedback):

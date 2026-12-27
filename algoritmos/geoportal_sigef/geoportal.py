@@ -14,6 +14,7 @@ from qgis.PyQt.QtCore import QUrl
 from qgis.PyQt.QtWidgets import QApplication
 from qgis.PyQt.QtNetwork import QNetworkRequest
 from . import cache
+from ...traducao import tr
 from qgis.core import (QgsBlockingNetworkRequest, QgsCoordinateReferenceSystem, QgsFeedback,
                        QgsGeometry, QgsRectangle, QgsSettings, QgsVectorLayer)
 
@@ -83,10 +84,10 @@ def _baixar(url, params):
     if feedback.isCanceled():
         raise Cancelado()
     if "excecao" in resp:
-        raise ErroGeoportal(str(resp["excecao"]) or "falha de conexão com o Geoportal")
+        raise ErroGeoportal(str(resp["excecao"]) or tr("falha de conexão com o Geoportal"))
     dados = resp.get("dados", b"")
     if not _sem_erro(resp.get("erro")) and not dados:
-        raise ErroGeoportal(resp.get("msg") or "falha de conexão com o Geoportal")
+        raise ErroGeoportal(resp.get("msg") or tr("falha de conexão com o Geoportal"))
     return dados
 
 
@@ -94,23 +95,23 @@ def _verificar(dados, contexto):
     inicio = dados[:4000]
     if b"ServiceException" in inicio or b"ExceptionReport" in inicio:
         texto = re.sub(r"<[^>]+>", " ", dados[:3000].decode("utf-8", "ignore"))
-        raise ErroGeoportal("o Geoportal recusou a consulta ({}): {}".format(
+        raise ErroGeoportal(tr("o Geoportal recusou a consulta ({}): {}").format(
             contexto, " ".join(texto.split())[:300]))
     if b"<html" in inicio.lower():
         m = re.search(rb"<title>(.*?)</title>", inicio, re.I | re.S)
-        titulo = m.group(1).decode("utf-8", "ignore").strip() if m else "página HTML"
-        raise ErroGeoportal("o Geoportal devolveu uma página em vez de dados ({}): {}"
+        titulo = m.group(1).decode("utf-8", "ignore").strip() if m else tr("página HTML")
+        raise ErroGeoportal(tr("o Geoportal devolveu uma página em vez de dados ({}): {}")
                             .format(contexto, titulo))
 
 
 # ---------- descoberta do servidor e da camada ----------
 def _camadas_wfs(url):
     dados = _baixar(url, {"service": "WFS", "version": "1.0.0", "request": "GetCapabilities"})
-    _verificar(dados, "lista de camadas")
+    _verificar(dados, tr("lista de camadas"))
     try:
         raiz = ET.fromstring(dados)
     except ET.ParseError:
-        raise ErroGeoportal("resposta ilegível ao listar as camadas")
+        raise ErroGeoportal(tr("resposta ilegível ao listar as camadas"))
     camadas = []
     for el in raiz.iter():
         if el.tag.split("}")[-1] != "FeatureType":
@@ -154,13 +155,13 @@ def conectar(log):
             erros.append(str(e))
             continue
         if nome:
-            log("Geoportal do INCRA: camada '{}' ({}).".format(titulo or nome, nome))
+            log(tr("Geoportal do INCRA: camada '{}' ({}).").format(titulo or nome, nome))
             s.setValue(CHAVE + "url", url)
             s.setValue(CHAVE + "camada", nome)
             s.setValue(CHAVE + "campo", CAMPO_PADRAO)
             return url, nome, CAMPO_PADRAO
-        erros.append("camada de parcelas do SIGEF não encontrada em " + url)
-    raise ErroGeoportal("não consegui conectar ao Geoportal do INCRA. " + "; ".join(erros))
+        erros.append(tr("camada de parcelas do SIGEF não encontrada em {}").format(url))
+    raise ErroGeoportal(tr("não consegui conectar ao Geoportal do INCRA. {}").format("; ".join(erros)))
 
 
 def esquecer_conexao():
@@ -189,7 +190,7 @@ def _ler(dados, contexto, pasta, salvar=True):
     if not cam.isValid():
         if b'"features"' in dados[:2000] and b'"features":[]' in dados.replace(b" ", b"")[:4000]:
             return None
-        raise ErroGeoportal("não consegui ler a resposta do Geoportal ({})".format(contexto))
+        raise ErroGeoportal(tr("não consegui ler a resposta do Geoportal ({})").format(contexto))
     if salvar:  # atualiza a base local; falha no cache nunca atrapalha a consulta
         try:
             campo = _campo_codigo(cam.fields(), QgsSettings().value(CHAVE + "campo", CAMPO_PADRAO))
@@ -232,10 +233,10 @@ def _consulta(url, camada, extra, contexto, pasta):
 
 def _descobrir_campo(url, camada, pasta):
     """Lê uma parcela para descobrir o nome do campo do código."""
-    cam = _consulta(url, camada, {"maxFeatures": "1"}, "estrutura da camada", pasta)
+    cam = _consulta(url, camada, {"maxFeatures": "1"}, tr("estrutura da camada"), pasta)
     campo = _campo_codigo(cam.fields(), CAMPO_PADRAO) if cam is not None else None
     if not campo:
-        raise ErroGeoportal("não encontrei o campo do código da parcela na camada")
+        raise ErroGeoportal(tr("não encontrei o campo do código da parcela na camada"))
     QgsSettings().setValue(CHAVE + "campo", campo)
     return campo
 
@@ -245,7 +246,7 @@ def _buscar_codigos_online(codigos, log, cancelado):
     pasta = tempfile.mkdtemp(prefix="database_sigef_geoportal_")
     try:  # confere o campo do código com uma consulta pequena
         _consulta(url, camada, {"CQL_FILTER": "{} IN ('{}')".format(campo, codigos[0]),
-                                "maxFeatures": "1"}, "teste do campo", pasta)
+                                "maxFeatures": "1"}, tr("teste do campo"), pasta)
     except ErroGeoportal:
         novo = _descobrir_campo(url, camada, pasta)
         if novo == campo:
@@ -259,12 +260,12 @@ def _buscar_codigos_online(codigos, log, cancelado):
         filtro = "{} IN ({})".format(campo, ",".join("'{}'".format(c) for c in bloco))
         cam = _consulta(url, camada, {"CQL_FILTER": filtro,
                                       "maxFeatures": str(len(bloco) * 10)},
-                        "busca por código", pasta)
+                        tr("busca por código"), pasta)
         if cam is not None:
             regs += _registros(cam, campo)
         if len(codigos) > LOTE_CODIGOS:
-            log("  {} de {} códigos consultados…".format(min(i + LOTE_CODIGOS, len(codigos)),
-                                                         len(codigos)))
+            log("  " + tr("{} de {} códigos consultados…").format(min(i + LOTE_CODIGOS, len(codigos)),
+                                                                  len(codigos)))
         time.sleep(PAUSA_S)
     alvo = set(codigos)
     return [r for r in regs if r["codigo"] in alvo]
@@ -279,11 +280,11 @@ def _buscar_area_online(area, log, cancelado):
     bbox = "{:.8f},{:.8f},{:.8f},{:.8f}".format(
         area.xMinimum(), area.yMinimum(), area.xMaximum(), area.yMaximum())
     cam = _consulta(url, camada, {"bbox": bbox, "maxFeatures": str(MAX_AREA)},
-                    "busca por área", pasta)
+                    tr("busca por área"), pasta)
     if cam is None:
         return []
     if cam.featureCount() >= MAX_AREA:
-        log("A área tem {} parcelas ou mais; só as primeiras vieram. Reduza a área."
+        log(tr("A área tem {} parcelas ou mais; só as primeiras vieram. Reduza a área.")
             .format(MAX_AREA), True)
     return _registros(cam, campo)
 
@@ -302,7 +303,7 @@ def _registros_salvos(colecao, datas, motivo, log, extra=""):
     if not colecao:
         return None
     pasta = tempfile.mkdtemp(prefix="database_sigef_cache_")
-    cam = _ler(colecao, "base salva", pasta, salvar=False)
+    cam = _ler(colecao, tr("base salva"), pasta, salvar=False)
     if cam is None:
         return None
     regs = _registros(cam, QgsSettings().value(CHAVE + "campo", CAMPO_PADRAO))
@@ -312,7 +313,7 @@ def _registros_salvos(colecao, datas, motivo, log, extra=""):
     _estado["offline"] = True
     if not _estado["avisado"]:
         _estado["avisado"] = True
-        log("⚠ Geoportal indisponível ({}). Usei a <b>base salva de {}</b>.{}"
+        log(tr("⚠ Geoportal indisponível ({}). Usei a <b>base salva de {}</b>.{}")
             .format(motivo, quando, extra), True)
     return regs
 
@@ -328,7 +329,7 @@ def buscar_codigos(codigos, log, cancelado):
         colecao, datas = cache.por_codigos(codigos)
         regs = _registros_salvos(colecao, datas, str(e)[:160], log)
         if regs is None:
-            raise ErroGeoportal("{} Essas parcelas também não estão na base salva."
+            raise ErroGeoportal(tr("{} Essas parcelas também não estão na base salva.")
                                 .format(e))
         alvo = set(codigos)
         return [r for r in regs if r["codigo"] in alvo]
@@ -339,8 +340,8 @@ def buscar_area(area, log, cancelado, reiniciar=True, log_base=None):
     if reiniciar:
         _estado["offline"] = _estado["avisado"] = False
     log_base = log_base or log
-    extra = (" Ela só tem parcelas já consultadas antes, então pode faltar alguma "
-             "da área.")
+    extra = " " + tr("Ela só tem parcelas já consultadas antes, então pode faltar alguma "
+                     "da área.")
 
     def salvas(motivo):
         colecao, datas = cache.por_area(area.xMinimum(), area.yMinimum(),
@@ -357,7 +358,7 @@ def buscar_area(area, log, cancelado, reiniciar=True, log_base=None):
     except ErroGeoportal as e:
         regs = salvas(str(e)[:160])
         if regs is None:
-            raise ErroGeoportal("{} Também não há parcelas dessa área na base salva."
+            raise ErroGeoportal(tr("{} Também não há parcelas dessa área na base salva.")
                                 .format(e))
         return regs
 
@@ -417,11 +418,11 @@ def _baixar_quadrante(url, camada, campo, q):
               "bbox": "{:.8f},{:.8f},{:.8f},{:.8f}".format(*q),
               "maxFeatures": str(LIMITE_QUADRANTE)}
     dados = _baixar(url, params)
-    _verificar(dados, "carga da base salva")
+    _verificar(dados, tr("carga da base salva"))
     try:
         return cache.salvar(dados, campo)
     except ValueError:
-        raise ErroGeoportal("resposta ilegível do Geoportal (carga da base salva)")
+        raise ErroGeoportal(tr("resposta ilegível do Geoportal (carga da base salva)"))
 
 
 def baixar_regiao(area, log, cancelado, tick=lambda: None):
@@ -462,22 +463,22 @@ def baixar_regiao(area, log, cancelado, tick=lambda: None):
         if n is None:
             falhas += 1
             seguidas += 1
-            log("  quadrante {} falhou: {}".format(chave, str(erro)[:140]), True)
+            log("  " + tr("quadrante {} falhou: {}").format(chave, str(erro)[:140]), True)
             if seguidas >= FALHAS_SEGUIDAS:
-                raise ErroGeoportal("o Geoportal parou de responder; repita depois para "
-                                    "continuar de onde parou.")
+                raise ErroGeoportal(tr("o Geoportal parou de responder; repita depois para "
+                                       "continuar de onde parou."))
             continue
         parcelas += n
         if n >= LIMITE_QUADRANTE and (q[2] - q[0]) > LADO_MINIMO:
             pilha.extend(reversed(_dividir(q)))
         else:
             if n >= LIMITE_QUADRANTE:
-                log("  quadrante {} tem {}+ parcelas e não dá para dividir mais; "
-                    "pode faltar alguma.".format(chave, LIMITE_QUADRANTE), True)
+                log("  " + tr("quadrante {} tem {}+ parcelas e não dá para dividir mais; "
+                              "pode faltar alguma.").format(chave, LIMITE_QUADRANTE), True)
             cache.marcar_quadrante(chave)
         feitos += 1
         if feitos % 10 == 0:
-            log("  {} quadrantes baixados, {} na fila · {} parcelas recebidas".format(
+            log("  " + tr("{} quadrantes baixados, {} na fila · {} parcelas recebidas").format(
                 feitos, len(pilha), "{:,}".format(parcelas).replace(",", ".")))
         time.sleep(PAUSA_S)
     return {"feitos": feitos, "pulados": pulados, "falhas": falhas,
